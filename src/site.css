@@ -703,3 +703,29 @@ button.tag{border:0;cursor:pointer;font-family:var(--font)}
 @media (max-width:900px){.twin{grid-template-columns:1fr}}
 p.h5{font-size:.83em;font-weight:700;margin:1.67em 0}
 p.h4,.fh{font-weight:600;letter-spacing:-.01em;line-height:1.12;margin:0;font-size:1.05rem;color:var(--ink)}
+
+/* ---- final refinement: sample notice in the hero, folding ledgers, phone density */
+.scene .sample-note{position:absolute;right:2%;bottom:-6px;z-index:6;margin:0}
+.m-only{display:none}
+details.ledger>summary{list-style:none;cursor:default;pointer-events:none}
+details.ledger>summary::-webkit-details-marker{display:none}
+#rd[data-closed] .meter i{background:var(--ok,#1f9d6b)}
+@media (max-width:860px){.scene .sample-note{display:none}.m-only{display:flex}}
+@media (max-width:700px){
+  details.ledger>summary{pointer-events:auto;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0}
+  details.ledger>summary::after{content:"+";font-size:1.4rem;font-weight:400;color:var(--muted);line-height:1}
+  details.ledger[open]>summary::after{content:"\2212"}
+  details.ledger h3{margin:0}
+  .scatter{display:none}
+  .sec{padding:54px 0}.sec-tight{padding:40px 0}
+  /* a row to swipe: one item and the edge of the next */
+  .swipe{display:flex!important;grid-template-columns:none;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 2px 16px;margin-right:-20px;scrollbar-width:none}
+  .swipe::-webkit-scrollbar{display:none}
+  .swipe>*{flex:0 0 84%;scroll-snap-align:start;min-width:0}
+  .swipe:focus-visible{outline:2px solid var(--purple);outline-offset:4px;border-radius:14px}
+  .story-line.swipe::before{display:none}
+  .story-line.swipe li{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid #fff;box-shadow:0 8px 22px rgba(52,22,110,.08)}
+  .story-line.swipe li>.portrait{grid-row:auto}
+  .promise-list li{padding:18px 0;gap:14px}
+}
+@media (max-width:700px){.network>div:last-child{display:none}.flow-step{padding:16px;gap:10px}}

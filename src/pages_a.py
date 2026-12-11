@@ -53,7 +53,8 @@ def not_raising(only=None):
          ("Reporting on your terms", "Say what you want reported and how often, for one company or all of them."),
          ("Figures you have reviewed", "A founder's numbers reach your portfolio charts only after you accept them."),
          ("A record that stays with you", "Your notes, your deal terms and your signed documents, filed by company.")]
-    col = lambda t, items, side: (f'<div class="ledger" data-side="{side}"><h3>{t}</h3><dl>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in items) + "</dl></div>")
+    # each ledger folds shut on a phone (site.js) and stays open everywhere else, and without JavaScript
+    col = lambda t, items, side: (f'<details class="ledger fold-m" data-side="{side}" open><summary><h3>{t}</h3></summary><dl>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in items) + "</dl></details>")
     if only == "founder":
         return col("Between rounds", f, "founder")
     if only == "investor":
@@ -63,7 +64,7 @@ def not_raising(only=None):
 
 def between(side):
     """The same point on each audience page: Finpulse is worth having when no round or deal is under way."""
-    h = "Worth having when you are not raising." if side == "founder" else "Worth having when you are not looking for a deal."
+    h = "Built for the time between rounds." if side == "founder" else "Built for the time between deals."
     p = ("Most of a company's life is spent between rounds. These parts of Finpulse do not depend on a new introduction." if side == "founder"
          else "Most of an investor's time is spent with companies they already hold. These parts of Finpulse do not depend on new deal flow.")
     return (f'<section class="sec-tight" data-side="{side}"><div class="wrap split split-top"><div class="stack" data-beat="{side}"><h2>{h}</h2><p>{p}</p></div>'
@@ -76,17 +77,17 @@ def home():
 <p class="desc">The fundraising and investor relations workspace for UK businesses and investors worldwide.</p>
 <div class="duo">
 <a class="duo-card glass" data-side="founder" href="{SIGNUP_F}"><span class="duo-for">For founders</span><strong>Prepare in private, run your round and keep your investors informed.</strong><span class="btn btn-primary btn-sm">Join as a founder</span></a>
-<a class="duo-card glass" data-side="investor" href="{SIGNUP_I}"><span class="duo-for">For investors</span><strong>See companies against your own criteria and stay close to the ones you back.</strong><span class="btn btn-primary btn-sm">Join as an investor</span></a></div>
+<a class="duo-card glass" data-side="investor" href="{SIGNUP_I}"><span class="duo-for">For investors</span><strong>Discover and evaluate businesses against your investment criteria, and stay close to the ones you back.</strong><span class="btn btn-primary btn-sm">Join as an investor</span></a></div>
 <p class="micro">Free to start for founders. The investor workspace is currently free. <a href="#journey">See how it works</a></p></div>
 <div class="scene" aria-hidden="true"><div class="scene-in"><div class="orb-glow"></div><div class="scene-shadow"></div><div class="orb orb-p"></div><div class="orb orb-o"></div><span class="ripple"></span><span class="ripple r2"></span>
 <svg class="scene-pulse" viewBox="0 0 660 470"><path pathLength="1" d="M308 235H385L405 183L440 285L463 235H503"/><path class="spark" pathLength="1" d="M308 235H385L405 183L440 285L463 235H503"/></svg>
 <div class="float float-b glass" data-side="founder"><p class="h4">Maya's profile strength</p><div class="rowx"><span class="big">82<span class="muted" style="font-size:.9rem"> / 100</span></span><span class="tag ok">Intro-ready</span></div><div class="rowx" style="margin-top:10px"><span>Visible to investors</span><span class="sw on"></span></div></div>
 <div class="float float-a glass" data-side="investor"><p class="h4">Daniel's deal flow</p><div class="rowx"><strong>Tidewell Ltd</strong><span class="big" style="font-size:1.2rem">86%</span></div><div style="margin-top:8px"><span class="tag ok">Verified</span> <span class="tag acc">Fits your criteria</span></div></div>
-</div></div></div></section>'''
+{SAMPLE_NOTE}</div></div></div></section>'''
 
     promise_items = [
         ("eye", "Private until you're ready.", "Signing up does not put you in front of investors. You switch visibility on yourself, and you can switch it off again."),
-        ("lock", "Disclose by choice.", "Nothing in your data room is open by default. You decide which investor sees which file, and what they can do with it."),
+        ("lock", "You decide who sees what.", "Nothing in your data room is open by default. You choose which investor sees which file, and what they can do with it."),
         ("check", "Know what has been checked.", "Verification status and Companies House records sit beside what a founder has entered, so you can tell them apart."),
         ("path", "Work at your own pace.", "Prepare for a future round, bring contacts you already have, or look after existing shareholders. There is no fixed order.")]
     promise = ('<section class="sec promise"><div class="wrap promise-grid"><div class="promise-head" data-beat="both">'
@@ -120,8 +121,8 @@ def home():
 <div class="pair" aria-hidden="true"><figure><span class="portrait">{face("MO")}</span><figcaption><strong>Maya</strong>Founder, Tidewell</figcaption></figure>
 <svg class="pair-beat" viewBox="0 0 200 40" preserveAspectRatio="none"><path pathLength="1" d="M2 20H78L90 6L110 34L122 20H198"/></svg>
 <figure><span class="portrait">{face("DR")}</span><figcaption><strong>Daniel</strong>Angel investor</figcaption></figure></div></div>
-<ol class="story-line">{ms}</ol>
-<p class="micro">An illustrative story. Many conversations never become an investment, and Finpulse plays no part in that decision. Software does the organising. People do the deciding.</p></div></section>'''
+<ol class="story-line swipe" aria-label="Six moments in Maya and Daniel's story">{ms}</ol>
+<p class="micro">An illustrative story. Whether to invest is always decided between the two people. Finpulse does the organising.</p></div></section>'''
 
     f_st = [
         stage(1, "Prepare", "Know what's missing before an investor asks.", "Bring your team, your business story, your figures, your pitch and your funding plans into one structured profile. Your profile strength shows what is done and what is left. At 70 out of 100 you can choose to become visible.", ["Profile strength", "At a glance", "Business blueprint", "Financial hub", "Pitch deck"], s_readiness(), ("Explore investment readiness", "readiness.html")),
@@ -156,7 +157,7 @@ def home():
 <div class="stack"><p class="lede">After the round, Maya reports and Daniel reviews. Her figures reach his portfolio only once he has accepted them. Try it as Daniel.</p>
 <p><a class="textlink" href="investor-relations.html">Explore investor relations and portfolio</a></p></div></div>
 {s_report_flow()}
-<div class="twin"><div data-side="founder"><h3>For the founder: the people who hold your shares.</h3><p>Shareholders, their certificates and what each has asked you to report, kept current after every round.</p>{s_ir()}</div>
+<div class="twin swipe"><div data-side="founder"><h3>For the founder: the people who hold your shares.</h3><p>Shareholders, their certificates and what each has asked you to report, kept current after every round.</p>{s_ir()}</div>
 <div data-side="investor"><h3>For the investor: the companies you already hold.</h3><p>One view across your holdings, built only from figures you have accepted. Invite a company you backed elsewhere and bring its reporting in.</p>{s_portfolio()}</div></div></div></section>'''
 
     network = "".join(f'<div><dt>{h}</dt><dd>{p}</dd></div>' for h, p in [
@@ -164,7 +165,7 @@ def home():
         ("Bring your team in", "Give a co-founder, finance lead or adviser a seat, and choose the areas each of them can open."),
         ("Build on existing networks", "Founder and investor communities with posts, members and events, including private cohorts run by accelerators.")])
     apart = f'''<section class="sec apart"><div class="wrap stack-lg">
-<div class="stack" data-beat="both" style="max-width:720px"><h2>Useful when nobody is raising.</h2><p class="lede">Most of a company's life is spent between rounds, and most of an investor's time is spent with companies they already hold. Finpulse earns its place there too.</p></div>
+<div class="stack" data-beat="both" style="max-width:720px"><h2>Built for the time between rounds.</h2><p class="lede">Most of a company's life is spent between rounds, and most of an investor's time is spent with companies they already hold.</p></div>
 <div class="ledgers">{not_raising()}</div>
 <div class="split split-top network" data-side="founder"><div class="stack"><h3 class="h-lg">You don't have to start from zero.</h3><dl class="deflist">{network}</dl>
 <p><a class="textlink" href="organisations.html">Running a programme or a network? See Finpulse for organisations</a></p></div><div>{s_team()}</div></div>
@@ -183,7 +184,7 @@ def home():
         ("Can I bring investors or founders I already know?", "Yes. Send them an invite link and they join already connected to you."),
         ("Is the investor workspace really free?", "Yes, currently. Founders can start on Founder Free and move to a paid plan when their work calls for it.")])
     price = f'''<section class="sec band-white"><div class="wrap stack-lg"><div class="rowx" style="flex-wrap:wrap;align-items:end"><div class="stack" data-beat="founder"><h2>Choose a workspace that fits where you are today.</h2><p class="lede">No fee depends on an introduction, an investment or the amount raised. Annual plans give twelve months for the price of ten.</p></div><a class="btn btn-ghost" href="pricing.html">Compare plans in full</a></div>
-<div class="plans">{plans}</div>
+<div class="plans swipe">{plans}</div>
 <div class="split split-top" style="margin-top:clamp(24px,4vw,56px)"><div class="stack"><h2>Questions people ask first.</h2><p><a class="textlink" href="faq.html">Read every question</a></p></div>{faqs}</div></div></section>'''
 
     body = hero + promise + recog + story + journey + control + beyond + apart + price + closing_band()

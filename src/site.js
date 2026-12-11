@@ -216,6 +216,12 @@
     });
   });
 
+  /* ----- phone: long lists fold shut and side-by-side sets become a row to swipe; desktop keeps everything open ----- */
+  if (window.innerWidth <= 700) {
+    $$("details.fold-m").forEach(function (d) { d.open = false; });
+    $$(".swipe").forEach(function (r) { r.tabIndex = 0; });
+  }
+
   /* ----- features directory: search by word, filter by side ----- */
   var dir = $("[data-dir]");
   if (dir) {
@@ -226,7 +232,7 @@
         var shown = 0;
         $$("li", g).forEach(function (li) {
           var k = li.getAttribute("data-k"), w = li.getAttribute("data-who");
-          var ok = (whoSel === "all" || w === whoSel) && words.every(function (x) { return k.indexOf(x) > -1; });
+          var ok = (whoSel === "all" || w === whoSel || w === "both") && words.every(function (x) { return k.indexOf(x) > -1; });
           li.hidden = !ok; if (ok) shown++;
         });
         g.hidden = !shown; if (shown) any = true;

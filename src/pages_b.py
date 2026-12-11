@@ -369,48 +369,80 @@ def contact():
                 "Contact page for Finpulse with the support email address, the topics to write about and the company's registered details.")
 
 
+# Who each capability is for. Written out by hand: it is never taken from a section's colour. Every section of the six
+# product pages must be listed here, or the build stops.
+AUDIENCE = {
+    ("readiness.html", "profile"): "founder", ("readiness.html", "blueprint"): "founder", ("readiness.html", "financial-hub"): "founder",
+    ("readiness.html", "funding"): "founder", ("readiness.html", "pitch"): "founder", ("readiness.html", "company"): "founder",
+    ("discovery.html", "founders"): "founder", ("discovery.html", "investors"): "investor", ("discovery.html", "evaluate"): "investor",
+    ("discovery.html", "introductions"): "both",
+    ("engagement.html", "relationship"): "both", ("engagement.html", "pipeline"): "both", ("engagement.html", "messages"): "both",
+    ("engagement.html", "meetings"): "both", ("engagement.html", "network"): "both",
+    ("data-room.html", "prepare"): "founder", ("data-room.html", "access"): "founder", ("data-room.html", "records"): "founder",
+    ("data-room.html", "investors"): "investor",
+    ("closing.html", "founders"): "founder", ("closing.html", "investors"): "investor", ("closing.html", "limits"): "both",
+    ("investor-relations.html", "founders"): "founder", ("investor-relations.html", "reporting"): "both", ("investor-relations.html", "portfolio"): "investor",
+}
+# Capabilities that run across the workspace and have no section of their own on a product page: (label, link, audience, search words)
+ACROSS = [
+    ("Founder dashboard", "founders.html", "founder", "dashboard home next step what to do profile strength raise"),
+    ("Investor dashboard", "investors.html", "investor", "dashboard home deal flow portfolio requests"),
+    ("Communities", "engagement.html#network", "both", "communities community posts members events cohort accelerator network"),
+    ("Team seats", "engagement.html#network", "both", "team seats members co-founder adviser accountant access roles"),
+    ("Invite links", "engagement.html#network", "both", "invite link connect already connected contacts"),
+    ("Identity and company verification", "trust.html", "both", "verification verified identity check companies house security"),
+    ("Two-step sign-in and account security", "trust.html", "both", "security two-step authentication authenticator password google linkedin sign in report block"),
+    ("Download your data or delete your account", "trust.html", "both", "account management export download data delete account privacy"),
+    ("Plans and billing", "pricing.html", "founder", "plan billing price subscription trial monthly annual manage raise free"),
+]
+WHO = {"founder": "Founders", "investor": "Investors", "both": "Both sides"}
+
+
 def features():
-    """A directory: every capability on the six product pages, findable by name or by side."""
+    """A directory: every capability, findable by name or by side. A capability for both sides shows under either filter."""
     for build in (readiness, discovery, engagement, dataroom, closing, ir):
         build()                                   # fills DIRECTORY
     groups = [("Prepare the business", "Profile, figures, pitch and documents, built in private before anyone sees them.", "founder", ["readiness.html"]),
               ("Understand the fit", "Founders and investors set against each other's stated criteria, and introductions both sides choose.", "investor", ["discovery.html"]),
               ("Work through the details", "Conversations, documents and the round itself, with access decided person by person.", "founder", ["engagement.html", "data-room.html", "closing.html"]),
               ("Continue beyond the round", "Shareholder records, updates, reporting and a portfolio built from reviewed figures.", "investor", ["investor-relations.html"])]
-    who = {"founder": "Founders", "investor": "Investors"}
+    li = lambda href, lab, who, kw: f'<li data-who="{who}" data-k="{lab.lower()} {kw}"><a href="{href}">{lab}<span>{WHO[who]}</span></a></li>'
     out = ""
     for g, d, side, pages in groups:
         items, opens = "", ""
         for pg in pages:
             name, caps = DIRECTORY[pg]
             opens += f'<p><a class="textlink" href="{pg}">{name}</a></p>'
-            caps = [(cid, f"{name}, {lab[0].lower() + lab[1:]}" if lab.lower().startswith(("for ", "what finpulse")) else lab, sd, kw) for cid, lab, sd, kw in caps]   # a label must make sense on its own
-            items += "".join(f'<li data-who="{sd}" data-k="{(lab + " " + name).lower()} {kw}"><a href="{pg}#{cid}">{lab}<span>{who.get(sd, "Both sides")}</span></a></li>' for cid, lab, sd, kw in caps)
+            for cid, lab, _colour, kw in caps:
+                lab = f"{name}, {lab[0].lower() + lab[1:]}" if lab.lower().startswith(("for ", "what finpulse")) else lab   # a label must make sense on its own
+                items += li(f"{pg}#{cid}", lab, AUDIENCE[(pg, cid)], f"{name.lower()} {kw}")
         out += f'<div class="dir-group" data-side="{side}"><div><h2>{g}</h2><p>{d}</p>{opens}</div><ul class="dir-list">{items}</ul></div>'
+    out += ('<div class="dir-group" data-side="founder"><div><h2>Across your workspace</h2><p>Your dashboard, your people, your security and your account.</p></div><ul class="dir-list">'
+            + "".join(li(href, lab, who, kw) for lab, href, who, kw in ACROSS) + "</ul></div>")
     hero = '''<section class="page-hero"><div class="wrap"><p class="crumbs">Features</p><h1>Find the part of Finpulse you need.</h1>
 <p class="lede">Everything the platform does today, grouped by the job you are trying to get done. Each link opens the screen and the limits for that capability.</p>
 <div class="dir-find" data-dir><label class="sr" for="dirq">Search features</label><input id="dirq" type="search" placeholder="Search, for example NDA or cap table" autocomplete="off">
 <span class="seg" role="group" aria-label="Show features for"><button type="button" data-dir-who="all" aria-pressed="true">Everyone</button><button type="button" data-dir-who="founder" aria-pressed="false">Founders</button><button type="button" data-dir-who="investor" aria-pressed="false">Investors</button></span></div></div></section>'''
     body = hero + f'<section class="sec-tight"><div class="wrap" data-beat="both">{out}<p class="dir-none" hidden aria-live="polite">Nothing matches that. Try a shorter word, or <a href="contact.html">ask us</a>.</p></div></section>'
     return page("features.html", "Finpulse features", "A directory of everything Finpulse does today, from business preparation and document permissions to fundraising records and portfolio reporting.", body + closing_band(),
-                "Finpulse features directory. Lists every capability across investment readiness, discovery and matching, engagement and pipeline, data rooms, fundraising and closing, investor relations and portfolio, with search and a founder or investor filter.")
+                "Finpulse features directory. Lists every capability across investment readiness, discovery and matching, engagement and pipeline, data rooms, fundraising and closing, investor relations and portfolio, plus dashboards, communities, team seats, security and account management, with search and a founder or investor filter.")
 
 
 def organisations():
     who = "".join(f"<div><h3>{h}</h3><p>{p}</p></div>" for h, p in [
-        ("Accelerators", "Run a private community for a cohort, by invitation only, with posts, members and events."),
-        ("Incubators", "Give early founders one structured way to prepare a profile, figures and a data room before they speak to anyone."),
-        ("Angel networks", "Each member works in their own investor workspace: their criteria, their notes and their private deal records."),
-        ("University programmes", "Invite student and spin-out founders by link, so they arrive already connected to the people supporting them."),
-        ("Professional advisers", "Join a client's workspace on a team seat, with access only to the areas the client chooses.")])
+        ("Accelerators", "Your cohort leaves with an investor-ready profile and a place to stay in touch, with you and with each other."),
+        ("Incubators", "Early founders prepare the same way, so your team coaches the business instead of fixing the paperwork."),
+        ("Angel networks", "Every company reaches your members in one structure, and each member keeps their own notes and deal terms."),
+        ("University programmes", "Student and spin-out founders arrive connected to the people supporting them, and stay connected after they graduate."),
+        ("Professional advisers", "Work inside your client's own workspace, on the areas they open to you, without another set of emailed files.")])
     caps = [
-        ("Communities for the people you already support.", ["Founders have their communities and investors have theirs. Each has posts with replies, a member list and events.",
-            "An accelerator's cohort community is private: people join by invitation, and the member list stays hidden until an organiser switches it on."], None, "investor"),
-        ("Bring people in already connected.", ["An invite link connects someone to you the moment they join, with no introduction request to wait for. Use it for the founders in a programme, or the investors in a network.",
-            "Being invited does not change what anyone can see. Each founder still decides their own visibility and what they share, file by file."], None, "founder"),
-        ("A seat for the adviser, with limits.", ["A founder can give an accountant, lawyer or mentor a seat on their team and choose the areas that person can open, such as the Financial hub or the data room.",
-            "The founder remains the owner and can change or remove a seat at any time."], s_team(), "founder"),
-        ("One structure for every company.", ["Every founder profile follows the same structure: problem and solution, team, funding, figures, one-pager and deck. A network's members compare businesses, not presentation styles.",
+        ("Keep your network together after the programme ends.", ["A cohort is strongest in its first twelve weeks and quietest a year later. A private community keeps founders, mentors and alumni in one place, with posts, a member list and events.",
+            "An accelerator's cohort community is by invitation only, and the member list stays hidden until an organiser switches it on."], None, "investor"),
+        ("Introduce people who are already connected.", ["When you bring a founder and an investor together, an invite link connects them the moment they join. Nobody waits on an introduction request.",
+            "Each founder still decides their own visibility and what they share, file by file. Your introduction opens the door. It does not open their data room."], None, "founder"),
+        ("Advise from inside the client's workspace.", ["A founder gives an accountant, lawyer or mentor a seat on their team and chooses the areas that person can open, such as the Financial hub or the data room.",
+            "You work on the live figures and documents. The founder stays the owner and can change or remove a seat at any time."], s_team(), "founder"),
+        ("Compare businesses, not presentation styles.", ["Every founder profile follows one structure: problem and solution, team, funding, figures, one-pager and deck. Your members read the tenth company as easily as the first.",
             "Each fact carries its source, so what has been checked stays apart from what a founder has entered."], s_compare(), "investor")]
     out = ""
     for k, (h, ps, sc, sd) in enumerate(caps):
@@ -418,13 +450,19 @@ def organisations():
         out += (f'<section class="cap{" field" if k % 2 == 0 else ""}" data-side="{sd}"><div class="wrap"><div class="split{" flip" if k % 2 else ""}">{text}<div>{sc}</div></div></div></section>' if sc
                 else f'<section class="cap{" field" if k % 2 == 0 else ""}" data-side="{sd}"><div class="wrap"><div class="split split-top">{text.replace("</h2>", "</h2></div><div class=\"stack\">", 1)}</div></div></section>')
     mail = "mailto:info@finpulse.co.uk?subject=Finpulse%20for%20organisations"
-    body = f'''<section class="page-hero" data-side="investor"><div class="wrap"><p class="crumbs">For organisations</p><h1>You already know the people. Give the work between them a home.</h1>
-<p class="lede">Accelerators, incubators, angel networks, university programmes and advisers support founders and investors every day. Finpulse offers them the same tools every member has, arranged around the group you run.</p>
+    questions = faq([
+        ("Is there a separate dashboard for organisations?", "Not today. An organisation uses the same workspace, communities, invite links and team seats that founders and investors have. If your programme needs its own view, tell us what it should show."),
+        ("Can we onboard a whole cohort at once?", "Each person joins through your invite link and sets up their own account. There is no bulk upload today."),
+        ("Can Finpulse carry our own branding?", "No. Finpulse is not offered as a white-label product."),
+        ("Do we see our founders' data rooms or figures?", "Only what each founder chooses to open to you. Supporting a founder does not give you access to anything by default."),
+        ("What does it cost?", "The investor workspace is currently free, and founders can start on Founder Free. Talk to us about a community for your programme.")])
+    body = f'''<section class="page-hero" data-side="investor"><div class="wrap"><p class="crumbs">For organisations</p><h1>Your network is your value. Give it somewhere to keep working.</h1>
+<p class="lede">You bring founders and investors together. Finpulse helps those relationships carry on between your events, after your programme and through every round that follows.</p>
 <div class="cta-row" style="margin-top:26px"><a class="btn btn-primary" href="{mail}">Talk to us about your programme</a><a class="btn btn-ghost" href="features.html">Explore the product</a></div></div></section>
 <section class="sec-tight"><div class="wrap"><h2 class="sr">Who it is for</h2><div class="who-grid">{who}</div></div></section>{out}
-<section class="sec-tight"><div class="wrap split split-top"><h2 data-beat="both">What is not here yet.</h2><div class="stack"><p>Finpulse does not have a separate organisation dashboard, bulk onboarding or a white-label version today. Everything on this page uses tools that founders and investors already have.</p>
-<p>If your programme needs something specific, tell us what it is. We would rather hear it than guess.</p><p><a class="textlink" href="{mail}">Email info@finpulse.co.uk</a></p></div></div></section>'''
-    return page("organisations.html", "Finpulse for organisations", "How accelerators, incubators, angel networks, university programmes and advisers can use Finpulse communities, invite links, team seats and standard profiles.", body + closing_band(),
+<section class="sec-tight"><div class="wrap stack-lg"><h2 data-beat="both">Questions organisations ask</h2>{questions}
+<p><a class="textlink" href="{mail}">Email info@finpulse.co.uk</a></p></div></section>'''
+    return page("organisations.html", "Finpulse for organisations", "How accelerators, incubators, angel networks, university programmes and advisers keep their founder and investor networks working with Finpulse.", body + closing_band(),
                 "Finpulse for organisations. Explains how accelerators, incubators, angel networks, university entrepreneurship programmes and professional advisers can use existing Finpulse tools: communities, invite links, team seats and standard founder profiles.")
 
 

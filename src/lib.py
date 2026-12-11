@@ -127,8 +127,9 @@ SAMPLE_NOTE = '<p class="sample-note"><i aria-hidden="true"></i>Sample data, for
 
 def page(fname, title, desc, body, search=None, scripts=""):
     search = search or desc
-    if '<div class="win"' in body:
-        body = body.replace('<div class="win"', SAMPLE_NOTE + '<div class="win"', 1)
+    if '<div class="win"' in body:   # one notice beside the first screen; a page that already places one (the home hero) keeps a phone-only copy here
+        note = SAMPLE_NOTE.replace('class="sample-note"', 'class="sample-note m-only"') if SAMPLE_NOTE in body else SAMPLE_NOTE
+        body = body.replace('<div class="win"', note + '<div class="win"', 1)
     return f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>

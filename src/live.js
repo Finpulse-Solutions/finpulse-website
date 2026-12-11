@@ -83,6 +83,9 @@
         else if (s === "no") cell.innerHTML = '<span class="tag">Declined</span>';
         else { waiting++; cell.innerHTML = '<button type="button" class="tag" data-no>Decline</button> <button type="button" class="tag acc" data-yes>Accept</button>'; }
       });
+      var closeBtn = $("[data-close]", rd), ready = !waiting && acc > 0 && !$$('tr[data-state="ok"]', rd).length, closed = rd.hasAttribute("data-closed");
+      closeBtn.disabled = !ready || closed; closeBtn.textContent = closed ? "Recorded as closed" : "Record round as closed";
+      if (closed) $$("[data-cell] button", rd).forEach(function (x) { x.disabled = true; });
       $("[data-acc]", rd).textContent = gbp(acc); $("[data-target]", rd).textContent = gbp(target);
       $("[data-meter]", rd).style.width = Math.min(100, acc / target * 100) + "%";
       $("[data-msg]", rd).innerHTML = msg || (waiting ? waiting + (waiting === 1 ? " commitment is" : " commitments are") + " waiting for your decision." : $$('tr[data-state="ok"]', rd).length ? "Nothing is waiting for a decision. Record the round as closed once you have confirmed the funds in every accepted deal." : "You have confirmed the funds for every accepted commitment. You can now record the round as closed.");
@@ -90,7 +93,8 @@
     rd.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       var tr = b.closest("tr"), msg = "";
-      if (b.hasAttribute("data-raise-to")) { target = +b.getAttribute("data-raise-to"); msg = "Raise increased to " + gbp(target) + ". Connected investors are told. You can now accept the commitment."; }
+      if (b.hasAttribute("data-close")) { rd.setAttribute("data-closed", ""); msg = "You have recorded the round as closed. Finpulse keeps the record and updates your shareholder list. It did not allot the shares or move any money."; }
+      else if (b.hasAttribute("data-raise-to")) { target = +b.getAttribute("data-raise-to"); msg = "Raise increased to " + gbp(target) + ". Connected investors are told. You can now accept the commitment."; }
       else if (b.hasAttribute("data-no")) tr.setAttribute("data-state", "no");
       else if (b.hasAttribute("data-paid")) { tr.setAttribute("data-state", "paid"); msg = "You have recorded that the money for this deal arrived. Finpulse does not hold, move or check it."; }
       else if (b.hasAttribute("data-yes")) {
