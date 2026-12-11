@@ -503,7 +503,7 @@ button.tag:hover{filter:brightness(.95)}
 /* ---------- footer: risk line as text, company details as a grid ---------- */
 .legal{gap:10px}
 .riskline{color:var(--ink);font-size:.86rem;max-width:none}
-.co{display:grid;grid-template-columns:1.4fr 1fr 1.4fr 1fr 1fr 1.2fr;gap:20px 28px;margin:22px 0 6px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.co{display:grid;grid-template-columns:1.5fr 1fr 1.1fr 1fr 1.2fr .9fr;gap:20px 28px;margin:22px 0 6px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .co div{min-width:0}.co dt{font-size:.74rem;font-weight:600;color:var(--ink);margin-bottom:6px}
 .co dd{margin:0;font-size:.84rem;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
 .co a{color:var(--purple-ink);font-weight:600;text-decoration:none}.co a:hover{text-decoration:underline}
