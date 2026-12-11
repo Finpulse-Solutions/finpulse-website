@@ -62,6 +62,7 @@ MENU = [
     ("Company", "investor", "about.html", "Two sides. One pulse.",
      "Why Finpulse exists and what it believes about fundraising.",
      [("About Finpulse", "Purpose, vision, mission and values", "about.html"),
+      ("For organisations", "Accelerators, angel networks, universities and advisers", "organisations.html"),
       ("Contact", "Accounts, organisations and privacy questions", "contact.html"),
       ("Terms of use", "Opens in the Finpulse app", APP + "/terms"),
       ("Privacy notice", "Opens in the Finpulse app", APP + "/privacy")]),
@@ -81,16 +82,16 @@ def header():
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="hdr"><div class="wrap"><div class="hdr-in glass">
 <a class="brand" href="index.html" aria-label="Finpulse home">{LOGO}<span>Finpulse</span></a>
-<nav aria-label="Main"><ul class="nav">{lis}</ul></nav>
+<nav aria-label="Main"><ul class="nav" id="mainnav">{lis}</ul></nav>
 <div class="hdr-right">
 <span class="uk" title="Built for UK businesses and investors worldwide">{FLAG}UK</span>
 <a class="btn btn-ghost btn-sm" href="{SIGNIN}">Sign in</a>
-<div class="signup-wrap" data-side="investor"><a class="btn btn-primary btn-sm" href="{APP}/" data-signup aria-expanded="false" aria-haspopup="true">Sign up</a>
-<div class="chooser glass" role="group" aria-label="Choose how you will use Finpulse"><h3>How will you use Finpulse?</h3>
+<div class="signup-wrap" data-side="investor"><a class="btn btn-primary btn-sm" href="{APP}/" data-signup aria-expanded="false" aria-controls="chooser">Sign up</a>
+<div class="chooser glass" id="chooser" role="group" aria-label="Choose how you will use Finpulse"><h3>How will you use Finpulse?</h3>
 <a class="choice" data-side="founder" href="{SIGNUP_F}"><i></i><span><strong>I'm a founder</strong><span>Get investor-ready and run your raise. Free to start.</span></span></a>
 <a class="choice" data-side="investor" href="{SIGNUP_I}"><i></i><span><strong>I'm an investor</strong><span>Find, assess and track companies. Currently free.</span></span></a>
 <p class="small muted" style="margin:12px 6px 2px">Already have an account? <a href="{SIGNIN}">Sign in</a></p></div></div>
-<button class="burger" aria-label="Menu" aria-expanded="false"><span></span></button>
+<button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mainnav"><span></span></button>
 </div></div></div></header>'''
 
 
@@ -99,7 +100,7 @@ def footer():
         ("Founders", [("Founder overview", "founders.html"), ("Investment readiness", "readiness.html"), ("Fundraising and closing", "closing.html"), ("Investor relations", "investor-relations.html#founders"), ("Founder plans", "pricing.html#founder-plans")]),
         ("Investors", [("Investor overview", "investors.html"), ("Discovery and matching", "discovery.html#investors"), ("Data rooms", "data-room.html"), ("Portfolio", "investor-relations.html#portfolio"), ("Join as an investor", SIGNUP_I)]),
         ("Platform", [("All features", "features.html"), ("Engagement and pipeline", "engagement.html"), ("Pricing", "pricing.html"), ("Trust and verification", "trust.html"), ("Sign in", SIGNIN)]),
-        ("Company", [("About", "about.html"), ("FAQ", "faq.html"), ("Contact", "contact.html"), ("Terms of use", APP + "/terms"), ("Privacy notice", APP + "/privacy"), ("Cookie notice", APP + "/cookie-notice")]),
+        ("Company", [("About", "about.html"), ("For organisations", "organisations.html"), ("FAQ", "faq.html"), ("Contact", "contact.html"), ("Terms of use", APP + "/terms"), ("Privacy notice", APP + "/privacy"), ("Cookie notice", APP + "/cookie-notice")]),
     ]
     ch = "".join(f'<div><h4>{t}</h4><ul>{"".join(f"<li><a href={chr(34)}{h}{chr(34)}>{l}</a></li>" for l, h in ls)}</ul></div>' for t, ls in cols)
     return f'''<footer class="ftr"><div class="wrap">
@@ -121,15 +122,19 @@ def footer():
 </div></div></footer>'''
 
 
+SAMPLE_NOTE = '<p class="sample-note"><i aria-hidden="true"></i>Sample data, for illustration.</p>'
+
+
 def page(fname, title, desc, body, search=None, scripts=""):
     search = search or desc
+    if '<div class="win"' in body:
+        body = body.replace('<div class="win"', SAMPLE_NOTE + '<div class="win"', 1)
     return f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="claude:search" content="{search}">
 <meta name="description" content="{desc}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/sora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css"></head>
 <body>{header()}
 <main id="main" style="position:relative"><svg class="thread" aria-hidden="true" width="60"></svg>
@@ -138,7 +143,7 @@ def page(fname, title, desc, body, search=None, scripts=""):
 
 
 def sample():
-    return '<p class="sample">Illustrative screens with sample data.</p>'
+    return ""   # the notice now sits beside the first screen on each page (SAMPLE_NOTE)
 
 
 def cta_pair(primary="both"):
@@ -149,7 +154,8 @@ def cta_pair(primary="both"):
 def closing_band(h="Before the round. During the round. Beyond the round.",
                  p="Whether you are building a business or trying to understand one, Finpulse gives you a place to organise the work around the people involved."):
     return f'''<section class="sec-tight"><div class="wrap"><div class="band stack-lg" data-beat="both"><h2>{h}</h2><p class="lede">{p}</p>{cta_pair()}
-<p class="micro">Free to start for founders. The investor workspace is currently free.</p></div></div></section>'''
+<p class="micro">Free to start for founders. The investor workspace is currently free.</p>
+<p class="also">Not ready to join? <a href="features.html">Explore the product</a><a href="pricing.html">See pricing</a><a href="organisations.html">Talk about a partnership</a></p></div></div></section>'''
 
 
 def faq(items):
@@ -313,13 +319,13 @@ def s_permissions():
     return f'''<div class="win" data-side="founder" id="pd"><div class="win-body"><div class="rail" aria-hidden="true"><b></b><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
 <div class="pane"><div class="pane-top"><h4>Financial forecast 2027.xlsx</h4><span class="crumb">Data room · Financials</span></div>
 <div class="demo"><div class="card demo-set"><div><h5>Sharing with</h5><span class="seg" role="group" aria-label="Investor"><button type="button" data-rcp="daniel" aria-pressed="true">Daniel Reyes</button><button type="button" data-rcp="priya" aria-pressed="false">Priya Nair</button></span></div>
-<div><h5>What they can do</h5><span class="seg" role="group" aria-label="Access"><button type="button" data-access="view" aria-pressed="true">View only</button><button type="button" data-access="comment" aria-pressed="false">Comment</button><button type="button" data-access="download" aria-pressed="false">Download</button></span></div>
+<div><h5>What they can do</h5><span class="seg" role="group" aria-label="Access"><button type="button" data-access="none" aria-pressed="true">No access</button><button type="button" data-access="view" aria-pressed="false">View only</button><button type="button" data-access="comment" aria-pressed="false">Comment</button><button type="button" data-access="download" aria-pressed="false">Download</button></span></div>
 <div><div class="demo-row"><div><strong>Needs an NDA</strong><span>Opens only once an NDA is signed by both sides</span></div><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Needs an NDA" data-opt="nda"></button></div>
 <div class="demo-row"><div><strong>Protect with a code</strong><span>Each person gets their own 6-digit code</span></div><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Protect with a code" data-opt="code"></button></div>
 <div class="demo-row"><div><strong>Watermark</strong><span>Viewer's name and the date, on screen and on downloads</span></div><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Watermark" data-opt="wm"></button></div></div></div>
 <div class="card" data-side="investor"><h5>What <span data-who>Daniel Reyes</span> sees</h5><div class="viewer"><div class="rowx"><div class="file"><i></i><strong>Financial forecast 2027.xlsx</strong></div></div>
 <div class="sheet"><b style="width:70%"></b><b style="width:92%"></b><b style="width:55%"></b><b style="width:84%"></b><b style="width:40%"></b><div class="wm"></div></div>
-<div class="acts"><span class="live" data-act="view">View</span><span data-act="comment">Comment</span><span data-act="download">Download</span></div><div class="gate"></div></div>
+<div class="acts"><span data-act="view">View</span><span data-act="comment">Comment</span><span data-act="download">Download</span></div><div class="gate"></div><div class="nofile"><strong>Nothing here for <span data-first>Daniel</span> yet.</strong><span>The forecast does not appear in his view of the data room, and he is not told it exists.</span></div></div>
 <p class="note" aria-live="polite" data-summary></p></div></div></div></div></div>'''
 
 

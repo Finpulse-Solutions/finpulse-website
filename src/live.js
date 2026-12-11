@@ -3,11 +3,32 @@
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  /* Each demo keeps a clean copy of itself, so Reset puts it back exactly as it started. */
+  function demo(sel, init) {
+    var el = $(sel); if (!el) return;
+    var clean = el.cloneNode(true);
+    function boot(node) {
+      init(node);
+      var top = $(".pane-top", node.closest(".win") || node) || node;
+      if (!$("[data-reset]", top.parentNode)) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "reset"; b.setAttribute("data-reset", sel); b.textContent = "Reset";
+        b.setAttribute("aria-label", "Reset this example"); (node.classList.contains("flow") ? node : top).appendChild(b);
+      }
+    }
+    boot(el);
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest('[data-reset="' + sel + '"]'); if (!b) return;
+      var cur = $(sel), fresh = clean.cloneNode(true), win = cur.closest(".win");
+      if (b.parentNode !== cur && !cur.contains(b)) b.remove();
+      cur.replaceWith(fresh); boot(fresh);
+      var r = $('[data-reset="' + sel + '"]', (win || fresh)); if (r) r.focus();
+    });
+  }
+  window.fpDemo = demo;
   var gbp = function (n) { return "£" + Math.round(n).toLocaleString("en-GB"); };
 
   /* dilution calculator */
-  var dil = $("#dil");
-  if (dil) {
+  demo("#dil", function (dil) {
     var r = $("#dil-raise"), p = $("#dil-pre");
     var upd = function () {
       var raise = +r.value, pre = +p.value, post = pre + raise, n = raise / post, f = 85 * (1 - n), e = 15 * (1 - n);
@@ -17,11 +38,10 @@
       $('[data-b="f"]', dil).style.width = f + "%"; $('[data-b="e"]', dil).style.width = e + "%"; $('[data-b="n"]', dil).style.width = n * 100 + "%";
     };
     r.addEventListener("input", upd); p.addEventListener("input", upd); upd();
-  }
+  });
 
   /* discover investors: match level and verified-only */
-  var disc = $("#disc");
-  if (disc) {
+  demo("#disc", function (disc) {
     var min = 75, ver = true;
     var dUpd = function () {
       var shown = 0;
@@ -37,11 +57,10 @@
       dUpd();
     });
     dUpd();
-  }
+  });
 
   /* pipeline board: select a card to move it on */
-  var brd = $("#brd");
-  if (brd) {
+  demo("#brd", function (brd) {
     var why = ["", "Introduction accepted: now Connected.", "A folder was shared: now Data room shared.", "A round opened with this investor: now Closing.", "The investment was recorded: now Invested."];
     brd.addEventListener("click", function (e) {
       var t = e.target.closest(".tile"); if (!t) return;
@@ -50,42 +69,42 @@
       cols[i + 1].appendChild(t); t.classList.remove("landed"); void t.offsetWidth; t.classList.add("landed"); t.focus();
       note.textContent = t.firstChild.textContent + ". " + why[i + 1];
     });
-  }
+  });
 
   /* closing room: accept commitments; they can never total more than the raise */
-  var rd = $("#rd");
-  if (rd) {
+  demo("#rd", function (rd) {
     var target = +rd.getAttribute("data-raise");
     var rUpd = function (msg) {
       var acc = 0, waiting = 0;
       $$("tr[data-amt]", rd).forEach(function (tr) {
         var s = tr.getAttribute("data-state"), cell = $("[data-cell]", tr);
-        if (s === "ok") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag ok">Accepted</span>'; }
+        if (s === "paid") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag ok">Money confirmed</span>'; }
+        else if (s === "ok") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag acc">Accepted</span> <button type="button" class="tag" data-paid>Confirm money</button>'; }
         else if (s === "no") cell.innerHTML = '<span class="tag">Declined</span>';
         else { waiting++; cell.innerHTML = '<button type="button" class="tag" data-no>Decline</button> <button type="button" class="tag acc" data-yes>Accept</button>'; }
       });
       $("[data-acc]", rd).textContent = gbp(acc); $("[data-target]", rd).textContent = gbp(target);
       $("[data-meter]", rd).style.width = Math.min(100, acc / target * 100) + "%";
-      $("[data-msg]", rd).innerHTML = msg || (waiting ? waiting + (waiting === 1 ? " commitment is" : " commitments are") + " waiting for your decision." : acc >= target ? "The round is fully committed. You can record it as closed once money is confirmed." : "No commitments are waiting.");
+      $("[data-msg]", rd).innerHTML = msg || (waiting ? waiting + (waiting === 1 ? " commitment is" : " commitments are") + " waiting for your decision." : $$('tr[data-state="ok"]', rd).length ? "Nothing is waiting for a decision. Record the round as closed once the money is confirmed in every accepted deal." : "Every accepted commitment has its money confirmed. The round can be recorded as closed.");
     };
     rd.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       var tr = b.closest("tr"), msg = "";
       if (b.hasAttribute("data-raise-to")) { target = +b.getAttribute("data-raise-to"); msg = "Raise increased to " + gbp(target) + ". Connected investors are told. You can now accept the commitment."; }
       else if (b.hasAttribute("data-no")) tr.setAttribute("data-state", "no");
+      else if (b.hasAttribute("data-paid")) { tr.setAttribute("data-state", "paid"); msg = "Recorded: the money for this deal has arrived. Finpulse does not move or hold it."; }
       else if (b.hasAttribute("data-yes")) {
-        var acc = $$('tr[data-state="ok"]', rd).reduce(function (s, x) { return s + +x.getAttribute("data-amt"); }, 0), amt = +tr.getAttribute("data-amt");
+        var acc = $$('tr[data-state="ok"],tr[data-state="paid"]', rd).reduce(function (s, x) { return s + +x.getAttribute("data-amt"); }, 0), amt = +tr.getAttribute("data-amt");
         if (acc + amt > target) msg = "Accepting " + gbp(amt) + " would take the round to " + gbp(acc + amt) + ", above your " + gbp(target) + " raise. Decline it, or <button type='button' class='tag acc' data-raise-to='" + (acc + amt) + "'>increase the raise to " + gbp(acc + amt) + "</button>";
         else tr.setAttribute("data-state", "ok");
       }
       rUpd(msg);
     });
     rUpd();
-  }
+  });
 
   /* reporting: an update reaches the chart only once accepted */
-  var rv = $("#rv");
-  if (rv) {
+  demo("#rv", function (rv) {
     $("[data-accept]", rv).addEventListener("click", function () {
       var s = $("[data-state]", rv); s.textContent = "Accepted"; s.className = "tag ok";
       $("[data-figs]", rv).classList.remove("locked"); $("[data-newbar]", rv).classList.remove("f");
@@ -95,7 +114,7 @@
     $("[data-ask]", rv).addEventListener("click", function () {
       $("[data-rvmsg]", rv).textContent = "Your question goes to the founder with this update. The figures stay marked not yet reviewed until you accept them.";
     });
-  }
+  });
 
   /* a soft light follows the pointer across glass windows */
   if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) $$(".win").forEach(function (w) {

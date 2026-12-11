@@ -18,7 +18,7 @@ SRC = pathlib.Path(__file__).parent
 ROOT = SRC.parent
 ASSETS = ("site.css", "site.js", "live.js", "hero3d.js", "three.min.js")
 PAGES = {
-    "index": a.home, "founders": a.founders, "investors": a.investors, "features": a.features,
+    "index": a.home, "founders": a.founders, "investors": a.investors, "features": b.features, "organisations": b.organisations,
     "readiness": b.readiness, "discovery": b.discovery, "engagement": b.engagement, "data-room": b.dataroom,
     "closing": b.closing, "investor-relations": b.ir, "pricing": b.pricing, "trust": b.trust,
     "about": b.about, "faq": b.faqpage, "contact": b.contact,
@@ -37,24 +37,31 @@ def for_production(name, html):
     html = re.sub(r'href="([a-z-]+)\.html(#[a-z0-9-]+)?"', link, html)
     for f in ASSETS:
         html = html.replace(f'href="{f}"', f'href="/{f}"').replace(f'src="{f}"', f'src="/{f}"')
+    html = html.replace('href="fonts/', 'href="/fonts/')
     html = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", html)
     title = re.search(r"<title>(.*?)</title>", html).group(1)
     desc = re.search(r'<meta name="description" content="(.*?)">', html).group(1)
     head = (f'<link rel="canonical" href="{SITE}{url(name)}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Finpulse">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{SITE}{url(name)}">\n'
+            f'<meta property="og:image" content="{SITE}/og.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            f'<meta property="og:image:alt" content="Finpulse. Two sides. One pulse.">\n<meta name="twitter:card" content="summary_large_image">\n'
             f'<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
             f'<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n')
-    return html.replace('<link rel="preconnect" href="https://fonts.googleapis.com">', head + '<link rel="preconnect" href="https://fonts.googleapis.com">', 1)
+    return html.replace('<link rel="preload"', head + '<link rel="preload"', 1)
 
 
 def main():
     preview = "--preview" in sys.argv
-    out = ROOT / ("preview" if preview else "docs")
+    test_out = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--out=")), None)   # a production-style build somewhere else, for testing
+    out = pathlib.Path(test_out) if test_out else ROOT / ("preview" if preview else "docs")
+    built = {name: fn() for name, fn in PAGES.items()}
+    drafts = [n for n, h in built.items() if "data-draft" in h]
+    if drafts and not preview and not test_out:   # nothing is touched if a page still holds unfinished wording
+        raise SystemExit(f"Not built: {', '.join(drafts)} still hold a passage marked as a draft (data-draft). Finish or remove it before building the live site.")
     if out.exists():
         shutil.rmtree(out)
-    out.mkdir()
-    for name, fn in PAGES.items():
-        html = fn()
+    out.mkdir(parents=True)
+    for name, html in built.items():
         if preview:
             (out / f"{name}.html").write_text(html, encoding="utf-8")
         else:
@@ -63,6 +70,9 @@ def main():
             target.write_text(for_production(name, html), encoding="utf-8")
     for f in ASSETS:
         shutil.copy(SRC / f, out / f)
+    shutil.copytree(SRC / "fonts", out / "fonts")   # Sora is served from the site itself
+    if preview:
+        (out / "404.html").write_text(b.notfound(), encoding="utf-8")
     if not preview:
         for icon in (SRC / "icons").iterdir():   # the tab icon: the brand mark, in the sizes browsers and phones ask for
             shutil.copy(icon, out / icon.name)
@@ -71,7 +81,9 @@ def main():
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
         (out / "CNAME").write_text("finpulse.co.uk\n", encoding="utf-8")   # GitHub Pages custom domain
         (out / ".nojekyll").write_text("", encoding="utf-8")                # serve the files exactly as they are
-        (out / "404.html").write_text(for_production("index", a.home()).replace("<title>Finpulse</title>", "<title>Page not found | Finpulse</title>"), encoding="utf-8")
+        nf = for_production("index", b.notfound())      # a real not-found page, kept out of search results
+        nf = re.sub(r'<link rel="canonical"[^>]*>\n<meta property="og:type"[^>]*>\n', '<meta name="robots" content="noindex">\n', nf).replace(f'content="{SITE}/">', f'content="{SITE}/404.html">')
+        (out / "404.html").write_text(nf, encoding="utf-8")
     print("built", len(PAGES), "pages into", out.name)
 
 

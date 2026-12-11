@@ -1,4 +1,5 @@
 from lib import *
+from screens_live import s_report_flow
 
 MATCH_CAVEAT = '<p class="caveat">Match percentages reflect alignment with stated criteria, not investment quality, suitability or likelihood of funding.</p>'
 VERIFY_CAVEAT = '<p class="caveat">Verification relates to the specified identity and company checks, not business quality or investment merit.</p>'
@@ -33,51 +34,94 @@ def s_folders():
     return win("founder", "Data room", "Tidewell Ltd", f'<div class="g2"><div class="card"><h5>Your folders</h5><div class="rows">{f}</div></div><div class="card"><h5>Companies House record</h5><div class="rows"><div class="rowx"><div class="file"><i></i><span>Certificate of incorporation</span></div><span class="tag src">View</span></div><div class="rowx"><div class="file"><i></i><span>Confirmation statement 2026</span></div><span class="tag src">View</span></div><div class="rowx"><div class="file"><i></i><span>Accounts to 31 Dec 2025</span></div><span class="tag src">View</span></div></div><p class="note">Public record. Refreshed from the register.</p></div></div>', 4)
 
 
-def stage(n, name, h, p, chips, screen, link):
+def stage(n, name, h, p, chips, screen, link, side="founder"):
     cs = "".join(f"<li>{c}</li>" for c in chips)
-    return (f'<article class="stage" data-name="{name}"><div><p class="stage-name"><i>{n}</i>{name}</p><h3>{h}</h3><p>{p}</p><ul>{cs}</ul>'
+    return (f'<article class="stage" data-name="{name}" id="j-{side}-{n}"><div><p class="stage-name"><i>{n}</i>{name}</p><h3>{h}</h3><p>{p}</p><ul>{cs}</ul>'
             f'<p style="margin-top:16px"><a class="textlink" href="{link[1]}">{link[0]}</a></p></div><div>{screen}</div></article>')
+
+
+SIG_BEAT = '<svg class="beat" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sigGrad" x1="0" x2="1"><stop offset="0" stop-color="#881bf5"/><stop offset="1" stop-color="#fe822d"/></linearGradient></defs><path pathLength="1" d="M3 22H118L132 6L154 36L168 22H297"/></svg>'
+
+
+def not_raising(only=None):
+    """Why each side has a reason to be here between rounds and between deals."""
+    f = [("Shareholder records in one place", "Who holds what, their certificates and their documents, kept current after each round."),
+         ("Updates without rebuilding a report", "Fill in the figures once. Each investor receives what they asked to see."),
+         ("Company dates in view", "Companies House accounts and confirmation statement dates, with reminders as they approach."),
+         ("Ready before you need to be", "Profile, figures, pitch and data room built in private, well ahead of a round.")]
+    i = [("The companies you already hold", "Invite a founder you have backed by link and keep their updates and documents in one place."),
+         ("Reporting on your terms", "Say what you want reported and how often, for one company or all of them."),
+         ("Figures you have reviewed", "A founder's numbers reach your portfolio charts only after you accept them."),
+         ("A record that stays with you", "Your notes, your deal terms and your signed documents, filed by company.")]
+    col = lambda t, items, side: (f'<div class="ledger" data-side="{side}"><h3>{t}</h3><dl>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in items) + "</dl></div>")
+    if only == "founder":
+        return col("Between rounds", f, "founder")
+    if only == "investor":
+        return col("Between deals", i, "investor")
+    return col("For founders, between rounds", f, "founder") + col("For investors, between deals", i, "investor")
+
+
+def between(side):
+    """The same point on each audience page: Finpulse is worth having when no round or deal is under way."""
+    h = "Worth having when you are not raising." if side == "founder" else "Worth having when you are not looking for a deal."
+    p = ("Most of a company's life is spent between rounds. These parts of Finpulse do not depend on a new introduction." if side == "founder"
+         else "Most of an investor's time is spent with companies they already hold. These parts of Finpulse do not depend on new deal flow.")
+    return (f'<section class="sec-tight" data-side="{side}"><div class="wrap split split-top"><div class="stack" data-beat="{side}"><h2>{h}</h2><p>{p}</p></div>'
+            f'<div class="ledgers one">{not_raising(side)}</div></div></section>')
 
 
 def home():
     hero = f'''<section class="hero"><div class="wrap hero-grid">
-<div class="stack-lg"><h1 class="sig"><span>Two sides.</span><span>One pulse.</span>
-<svg class="beat" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sigGrad" x1="0" x2="1"><stop offset="0" stop-color="#881bf5"/><stop offset="1" stop-color="#fe822d"/></linearGradient></defs><path pathLength="1" d="M3 22H118L132 6L154 36L168 22H297"/></svg></h1>
-<p class="desc" style="max-width:30ch">The fundraising and investor relations workspace for UK businesses and investors worldwide.</p>
-<p class="lede">Founders prepare for investment, meet investors whose criteria fit, run their round and keep shareholders informed. Investors discover companies against their own thesis, decide which conversations to have and stay close to the ones they back.</p>
-{cta_pair()}<p class="micro">Free to start for founders. The investor workspace is currently free.</p></div>
+<div class="hero-copy"><h1 class="sig"><span>Two sides.</span><span>One pulse.</span>{SIG_BEAT}</h1>
+<p class="desc">The fundraising and investor relations workspace for UK businesses and investors worldwide.</p>
+<div class="duo">
+<a class="duo-card glass" data-side="founder" href="{SIGNUP_F}"><span class="duo-for">For founders</span><strong>Prepare in private, run your round and keep your investors informed.</strong><span class="btn btn-primary btn-sm">Join as a founder</span></a>
+<a class="duo-card glass" data-side="investor" href="{SIGNUP_I}"><span class="duo-for">For investors</span><strong>See companies against your own criteria and stay close to the ones you back.</strong><span class="btn btn-primary btn-sm">Join as an investor</span></a></div>
+<p class="micro">Free to start for founders. The investor workspace is currently free. <a href="#journey">See how it works</a></p></div>
 <div class="scene" aria-hidden="true"><div class="scene-in"><div class="orb-glow"></div><div class="scene-shadow"></div><div class="orb orb-p"></div><div class="orb orb-o"></div><span class="ripple"></span><span class="ripple r2"></span>
 <svg class="scene-pulse" viewBox="0 0 660 470"><path pathLength="1" d="M308 235H385L405 183L440 285L463 235H503"/><path class="spark" pathLength="1" d="M308 235H385L405 183L440 285L463 235H503"/></svg>
 <div class="float float-b glass" data-side="founder"><h4>Maya's profile strength</h4><div class="rowx"><span class="big">82<span class="muted" style="font-size:.9rem"> / 100</span></span><span class="tag ok">Intro-ready</span></div><div class="rowx" style="margin-top:10px"><span>Visible to investors</span><span class="sw on"></span></div></div>
 <div class="float float-a glass" data-side="investor"><h4>Daniel's deal flow</h4><div class="rowx"><strong>Tidewell Ltd</strong><span class="big" style="font-size:1.2rem">86%</span></div><div style="margin-top:8px"><span class="tag ok">Verified</span> <span class="tag acc">Fits your criteria</span></div></div>
 </div></div></div></section>'''
 
-    strip_items = [
-        ("eye", "Private until you're ready.", "Signing up does not put you in front of investors. You switch visibility on yourself, once your profile is ready."),
-        ("lock", "Disclose by choice.", "Nothing in your data room is shared by default. You decide which investor sees which file, and what they can do with it."),
+    promise_items = [
+        ("eye", "Private until you're ready.", "Signing up does not put you in front of investors. You switch visibility on yourself, and you can switch it off again."),
+        ("lock", "Disclose by choice.", "Nothing in your data room is open by default. You decide which investor sees which file, and what they can do with it."),
         ("check", "Know what has been checked.", "Verification status and Companies House records sit beside what a founder has entered, so you can tell them apart."),
-        ("path", "Work at your own pace.", "Prepare for a future round, bring contacts you already have, or manage existing shareholders. No fixed order.")]
-    strip = ('<section class="sec-tight" data-side="investor"><div class="wrap"><div data-beat="both" style="margin-bottom:28px"><h2>Built around your decisions.</h2></div><div class="strip">'
-             + "".join(f"<div>{ico(i)}<h3>{h}</h3><p>{p}</p></div>" for i, h, p in strip_items) + "</div></div></section>")
+        ("path", "Work at your own pace.", "Prepare for a future round, bring contacts you already have, or look after existing shareholders. There is no fixed order.")]
+    promise = ('<section class="sec promise"><div class="wrap promise-grid"><div class="promise-head" data-beat="both">'
+               '<h2 class="trip"><span>Your information.</span><span>Your decisions.</span><span>Your terms.</span></h2>'
+               '<p class="lede">Finpulse organises the work. Every choice about who sees you, what they see and when stays with you.</p></div><ul class="promise-list">'
+               + "".join(f"<li>{ico(i)}<div><h3>{h}</h3><p>{p}</p></div></li>" for i, h, p in promise_items) + "</ul></div></section>")
 
     chips = [("Pitch deck v7 FINAL.pdf", 0, 0, -40, 30, -9, "founder"), ("Forecast (3).xlsx", 0, 62, 60, -20, 7, "founder"),
              ("Investor tracker.xlsx", 0, 124, -10, 60, 12, "founder"), ("Cap table OLD.xlsx", 0, 186, 90, 20, -6, "founder"),
-             ("Re: Re: Fwd: latest figures?", 52, 0, -60, 80, 8, "investor"), ("Tidewell deck (1).pdf", 52, 62, 30, 120, -11, "investor"),
+             ("Re: Fwd: latest figures?", 52, 0, -60, 80, 8, "investor"), ("Tidewell deck (1).pdf", 52, 62, 30, 120, -11, "investor"),
              ("Notes from call.docx", 52, 124, -80, -30, 5, "investor"), ("Portfolio sheet.xlsx", 52, 186, 20, -70, -8, "investor")]
-    ch = "".join(f'<div class="chip-doc glass" data-side="{s}" style="left:{l}%;top:{t + 54}px;transform:translate({dx}px,{dy}px) rotate({r}deg)"><i></i>{n}</div>' for n, l, t, dx, dy, r, s in chips)
-    recog = f'''<section class="sec"><div class="wrap stack-lg"><div class="split">
+    ch = "".join(f'<div class="chip-doc glass" data-side="{s}" style="left:{l}%;top:{t + 54}px;transform:translate({dx}px,{dy}px) rotate({r}deg)"><i></i><span>{n}</span></div>' for n, l, t, dx, dy, r, s in chips)
+    recog = f'''<section class="sec"><div class="wrap"><div class="split">
 <div class="stack" data-beat="both"><h2>Fundraising is already complicated. The way you work shouldn't be.</h2>
-<p>For a founder, the work can mean a deck in one place, forecasts in another, investor requests in an inbox and a spreadsheet to keep track of who said what.</p>
-<p>For an investor, it can mean comparing businesses that each present themselves differently, collecting documents from email, and asking again for the latest figures.</p>
-<p>Both sides are trying to understand the same business through different tools. Finpulse gives each side its own workspace and gives every connection between them one place to live. The decisions stay with the people.</p></div>
-<div class="scatter" aria-hidden="true"><div style="position:absolute;left:0;top:10px;font-size:.84rem;font-weight:600;color:var(--orange-ink)">The founder's files</div><div style="position:absolute;left:52%;top:10px;font-size:.84rem;font-weight:600;color:var(--purple-ink)">The investor's files</div>{ch}</div></div>
-<div class="split split-top" style="margin-top:clamp(24px,5vw,64px)"><div class="stack-lg"><p class="quote">Behind every investment is a relationship.</p>
+<p>A founder keeps a deck in one place, forecasts in another and a spreadsheet of who said what. An investor compares businesses that each present themselves differently, and asks again for the latest figures.</p>
+<p>Both are trying to understand the same business through different tools. Finpulse gives each side its own workspace, and gives every connection between them one place to live.</p></div>
+<div class="scatter" aria-hidden="true"><div class="scatter-h" style="left:0;color:var(--orange-ink)">The founder's files</div><div class="scatter-h" style="left:52%;color:var(--purple-ink)">The investor's files</div>{ch}</div></div></div></section>'''
+
+    moments = [
+        ("Preparation", "MO", "founder", "Maya builds Tidewell's profile in private: the business story, the figures and the pitch. At 82 out of 100 she switches visibility on.", "Profile strength 82"),
+        ("Discovery", "DR", "investor", "Tidewell appears in Daniel's deal flow, an 86% match with the criteria he set. He reads the same structured profile he sees for every company.", "86% match"),
+        ("Mutual interest", "MO", "founder", "Maya asks for an introduction. Daniel has said what he needs to see first, reads it and accepts. Either of them could have said no.", "Introduction accepted"),
+        ("Engagement", "DR", "investor", "They sign an NDA. Maya opens the forecast to Daniel, view only, and they meet. Each keeps notes the other never sees.", "Forecast, view only"),
+        ("Commitment", "DR", "investor", "Daniel commits £50,000 on terms only he and Maya can open. Maya accepts it, and later records that the money has arrived.", "£50,000 accepted"),
+        ("Reporting", "MO", "founder", "Each month Maya sends an update. The figures reach Daniel's portfolio charts once he has reviewed and accepted them.", "November update accepted"),
+    ]
+    ms = "".join(f'<li data-side="{sd}"><span class="portrait sm">{face(k)}</span><h3>{t}</h3><p>{p}</p><span class="tag acc">{a}</span></li>' for t, k, sd, p, a in moments)
+    story = f'''<section class="sec story" id="story"><div class="wrap stack-lg">
+<div class="story-head"><div class="stack"><h2 data-beat="both">Behind every investment is a relationship.</h2>
+<p class="lede">Meet Maya, who founded Tidewell, and Daniel, an angel investor. You will see them in the screens across this site. This is how their story could unfold.</p></div>
 <div class="pair" aria-hidden="true"><figure><span class="portrait">{face("MO")}</span><figcaption><strong>Maya</strong>Founder, Tidewell</figcaption></figure>
 <svg class="pair-beat" viewBox="0 0 200 40" preserveAspectRatio="none"><path pathLength="1" d="M2 20H78L90 6L110 34L122 20H198"/></svg>
-<figure><span class="portrait">{face("DR")}</span><figcaption><strong>Daniel</strong>Angel investor</figcaption></figure></div>
-<p class="micro">Maya and Daniel are the sample founder and investor you will meet in the screens across this site.</p></div>
-<div class="stack"><p>A pitch introduces a business. The questions that follow help people understand it. Over time, evidence, conversations and consistent communication can build trust.</p>
-<p>Finpulse is designed around that process. Software handles the organising. People do the deciding.</p></div></div></div></section>'''
+<figure><span class="portrait">{face("DR")}</span><figcaption><strong>Daniel</strong>Angel investor</figcaption></figure></div></div>
+<ol class="story-line">{ms}</ol>
+<p class="micro">An illustrative story. Many conversations never become an investment, and Finpulse plays no part in that decision. Software does the organising. People do the deciding.</p></div></section>'''
 
     f_st = [
         stage(1, "Prepare", "Know what's missing before an investor asks.", "Bring your team, your business story, your figures, your pitch and your funding plans into one structured profile. Your profile strength shows what is done and what is left. At 70 out of 100 you can choose to become visible.", ["Profile strength", "At a glance", "Business blueprint", "Financial hub", "Pitch deck"], s_readiness(), ("Explore investment readiness", "readiness.html")),
@@ -87,43 +131,42 @@ def home():
         stage(5, "Manage", "The round closes. The responsibility continues.", "Keep shareholder records and certificates, send updates, and answer the reporting requests your investors set, without rebuilding a report for each one.", ["Shareholders", "Investor updates", "Certificates", "Reporting requests"], s_ir(), ("Explore investor relations", "investor-relations.html#founders")),
     ]
     i_st = [
-        stage(1, "Discover", "Your investment thesis shouldn't get lost in your inbox.", "Set the stages, sectors, cheque sizes and rounds you invest in. Deal flow shows visible founders against those criteria, with every filter you need to narrow it.", ["Investment criteria", "Deal flow", "Filters", "Saved founders"], s_dealflow(), ("Explore discovery and matching", "discovery.html#investors")),
-        stage(2, "Evaluate", "Compare businesses, not presentation styles.", "Every founder profile follows the same structure: the problem and solution, team, funding, figures, one-pager and deck. Put up to three side by side and see what is still missing.", ["Standard profiles", "Compare", "Checked and entered facts"], s_compare(), ("Explore evaluation", "discovery.html#evaluate")),
-        stage(3, "Engage", "Have the context before the conversation.", "Say what you need to see before accepting an introduction. Once connected, open exactly what the founder has made available, exchange documents and keep your own notes.", ["Introduction requirements", "Shared documents", "Meetings", "Private notes"], s_invroom(), ("Explore data rooms", "data-room.html#investors")),
-        stage(4, "Close", "Your terms. Your documents. Your record.", "Your commitment, your terms and your signed documents sit in a deal that only you and the founder can open. Other investors' arrangements are never part of your view.", ["Your commitment", "Term sheet", "Signed documents"], s_deal(), ("Explore private deal records", "closing.html#investors")),
-        stage(5, "Manage", "Stay informed about the businesses you support.", "Set what you want reported and how often. A founder's figures reach your portfolio charts only after you have reviewed and accepted them.", ["Reporting requirements", "Update review", "Portfolio", "Documents"], s_review(), ("Explore portfolio", "investor-relations.html#portfolio")),
+        stage(1, "Discover", "Your investment thesis shouldn't get lost in your inbox.", "Set the stages, sectors, cheque sizes and rounds you invest in. Deal flow shows visible founders against those criteria, with every filter you need to narrow it.", ["Investment criteria", "Deal flow", "Filters", "Saved founders"], s_dealflow(), ("Explore discovery and matching", "discovery.html#investors"), "investor"),
+        stage(2, "Evaluate", "Compare businesses, not presentation styles.", "Every founder profile follows the same structure: the problem and solution, team, funding, figures, one-pager and deck. Put up to three side by side and see what is still missing.", ["Standard profiles", "Compare", "Checked and entered facts"], s_compare(), ("Explore evaluation", "discovery.html#evaluate"), "investor"),
+        stage(3, "Engage", "Have the context before the conversation.", "Say what you need to see before accepting an introduction. Once connected, open exactly what the founder has made available, exchange documents and keep your own notes.", ["Introduction requirements", "Shared documents", "Meetings", "Private notes"], s_invroom(), ("Explore data rooms", "data-room.html#investors"), "investor"),
+        stage(4, "Close", "Your terms. Your documents. Your record.", "Your commitment, your terms and your signed documents sit in a deal that only you and the founder can open. Other investors' arrangements are never part of your view.", ["Your commitment", "Term sheet", "Signed documents"], s_deal(), ("Explore private deal records", "closing.html#investors"), "investor"),
+        stage(5, "Manage", "Stay informed about the businesses you support.", "Set what you want reported and how often. A founder's figures reach your portfolio charts only after you have reviewed and accepted them.", ["Reporting requirements", "Update review", "Portfolio", "Documents"], s_review(), ("Explore portfolio", "investor-relations.html#portfolio"), "investor"),
     ]
-    journey = f'''<section class="sec field-j" data-journey data-side="founder"><div class="wrap">
-<div class="journey-head"><div class="stack" data-beat="founder" style="max-width:640px"><h2>Five stages. Use the ones you need.</h2><p class="lede">The stages show where you are and what could come next. They never force an order: a founder with shareholders can start at Manage, and an investor can begin with companies they already hold.</p></div>
-<div class="side-switch" role="group" aria-label="Choose a journey"><button type="button" data-set-side="founder" aria-pressed="true">Founder journey</button><button type="button" data-set-side="investor" aria-pressed="false">Investor journey</button></div></div>
-<div class="journey-track"><div class="journey-pin"><div class="steps" role="tablist" aria-label="Stages"></div><div class="progress" aria-hidden="true"><i></i></div>
-<div data-stages="founder">{"".join(f_st)}</div><div data-stages="investor" hidden>{"".join(i_st)}</div></div></div>
-<div style="margin-top:20px">{MATCH_CAVEAT}</div></div></section>'''
-
-    rel = '<section class="sec"><div class="wrap">' + split(
-        "Every conversation has a history worth keeping.",
-        ["An introduction is accepted. An investor asks for figures. A founder makes a document available. A meeting is arranged. The discussion develops over weeks.",
-         "Finpulse keeps that history with the person it belongs to. Your board moves by itself as things happen, so you can see where every conversation stands without updating a tracker.",
-         "Each side keeps private notes the other never sees."],
-        s_pipeline(), "founder", flip=True, link=("Explore engagement and pipeline", "engagement.html"), beat="both") + '</div></section>'
+    journey = f'''<section class="sec field-j" id="journey" data-journey data-side="founder"><div class="wrap">
+<div class="journey-head" data-beat="founder"><h2>Five stages. Use the ones you need.</h2><p class="lede">Open any stage in any order. A founder with shareholders can start at Manage. An investor can begin with companies they already hold.</p></div>
+<div class="jbar glass"><div class="side-switch" role="group" aria-label="Choose a journey"><button type="button" data-set-side="founder" aria-pressed="true">Founder</button><button type="button" data-set-side="investor" aria-pressed="false">Investor</button></div>
+<div class="steps" role="tablist" aria-label="Stages"></div><a class="jskip" href="#after-journey">Skip the stages</a></div>
+<div data-stages="founder">{"".join(f_st)}</div><div data-stages="investor" hidden>{"".join(i_st)}</div>
+<div class="jnav"><button type="button" class="btn btn-ghost btn-sm" data-jprev>Previous stage</button><button type="button" class="btn btn-ghost btn-sm" data-jnext>Next stage</button></div>
+<div style="margin-top:20px">{MATCH_CAVEAT}</div></div></section><span id="after-journey"></span>'''
 
     control = f'''<section class="sec field" data-side="founder"><div class="wrap stack-lg"><div class="split split-top"><div class="stack" data-beat="founder"><h2>Not every investor needs to see everything.</h2></div>
-<div class="stack"><p>A business overview introduces your company. A forecast explains its direction. A customer contract may deserve a different level of access altogether.</p>
-<p>Set access investor by investor, folder by folder and file by file. Try it: change what Daniel and Priya can do with the forecast and watch what each of them would see.</p></div></div>
+<div class="stack"><p>Daniel has asked to see Tidewell's forecast. Until Maya decides, he sees nothing: every file starts private.</p>
+<p>Try it as Maya. Open the forecast to Daniel, choose what he can do with it, then add an NDA or a personal code and watch his view change.</p></div></div>
 {s_permissions()}
 <div class="rowx" style="flex-wrap:wrap"><p class="caveat">A permitted download stays with the person who downloaded it. Removing access later cannot retrieve copies already taken. Watermarks are part of Founder Raise.</p><a class="textlink" href="data-room.html">Explore data rooms and document control</a></div></div></section>'''
 
-    three = "".join(f'<div><h3>{h}</h3><p class="muted" style="margin-top:8px">{p}</p></div>' for h, p in [
-        ("Start with the people you already know.", "Invite an investor or founder by link. They join already connected to you, with no introduction request to wait for."),
-        ("Bring the right people in.", "Give a co-founder, finance lead or adviser a seat, and choose the areas each of them can open."),
-        ("Build on existing networks.", "Founder and investor communities, including spaces run by accelerators and angel networks.")])
-    cont = '<section class="sec"><div class="wrap stack-lg">' + split(
-        "The investment is a milestone. The relationship continues.",
-        ["The figures you prepared for an investor conversation still matter when you report on performance. The contacts you made during a round may become shareholders, and their questions change from what you intend to do to what you have done.",
-         "Finpulse stays useful between rounds. Founders keep shareholder records, send updates and answer reporting requests. Investors review those updates before they feed their portfolio charts.",
-         "Your company already has a public record, so Finpulse puts it to work: Companies House accounts and confirmation statement dates stay in view, with reminders as they approach."],
-        s_calendar(), "founder", link=("Explore investor relations and portfolio", "investor-relations.html"), beat="investor") + \
-        f'<div class="tiles" style="margin-top:8px">{three}</div>{VERIFY_CAVEAT}</div></section>'
+    beyond = f'''<section class="sec beyond" id="beyond" data-side="investor"><div class="wrap stack-lg">
+<div class="beyond-head"><h2 data-beat="investor">The investment is a milestone. The relationship continues.</h2>
+<div class="stack"><p class="lede">After the round, Maya reports and Daniel reviews. Her figures reach his portfolio only once he has accepted them. Try it as Daniel.</p>
+<p><a class="textlink" href="investor-relations.html">Explore investor relations and portfolio</a></p></div></div>
+{s_report_flow()}</div></section>'''
+
+    network = "".join(f'<div><dt>{h}</dt><dd>{p}</dd></div>' for h, p in [
+        ("Start with the people you already know", "Invite an investor or a founder by link. They join already connected to you, with no introduction request to wait for."),
+        ("Bring your team in", "Give a co-founder, finance lead or adviser a seat, and choose the areas each of them can open."),
+        ("Build on existing networks", "Founder and investor communities with posts, members and events, including private cohorts run by accelerators.")])
+    apart = f'''<section class="sec apart"><div class="wrap stack-lg">
+<div class="stack" data-beat="both" style="max-width:720px"><h2>Useful when nobody is raising.</h2><p class="lede">Most of a company's life is spent between rounds, and most of an investor's time is spent with companies they already hold. Finpulse earns its place there too.</p></div>
+<div class="ledgers">{not_raising()}</div>
+<div class="split split-top network" data-side="founder"><div class="stack"><h3 class="h-lg">You don't have to start from zero.</h3><dl class="deflist">{network}</dl>
+<p><a class="textlink" href="organisations.html">Running a programme or a network? See Finpulse for organisations</a></p></div><div>{s_team()}</div></div>
+{VERIFY_CAVEAT}</div></section>'''
 
     plans = "".join(f'<div class="plan glass" data-side="{s}"><span class="for">{f}</span><h3>{n}</h3><div class="price">{p}</div><p class="muted" style="font-size:.92rem">{d}</p></div>' for n, f, p, d, s in [
         ("Founder Free", "Getting ready", "£0", "Build your profile, figures, pitch and data room. Five introduction requests a month.", "founder"),
@@ -141,10 +184,10 @@ def home():
 <div class="plans">{plans}</div>
 <div class="split split-top" style="margin-top:clamp(24px,4vw,56px)"><div class="stack"><h2>Questions people ask first.</h2><p><a class="textlink" href="faq.html">Read every question</a></p></div>{faqs}</div></div></section>'''
 
-    body = hero + strip + recog + journey + rel + control + cont + price + closing_band() + sample()
-    return page("index.html", "Finpulse", "Finpulse is the fundraising and investor relations workspace for UK businesses and investors worldwide. Prepare, connect, close and keep investors informed.", body,
+    body = hero + promise + recog + story + journey + control + beyond + apart + price + closing_band()
+    return page("index.html", "Finpulse | The fundraising and investor relations workspace", "Finpulse is the fundraising and investor relations workspace for UK businesses and investors worldwide. Prepare, connect, close and keep investors informed.", body,
                 "Finpulse marketing website home page. Explains the fundraising and investor relations workspace for UK founders and investors, with an animated glass logo, a five-stage journey for each side, an interactive data room permissions demo and plan prices. Light, glass-style product site.",
-                scripts='<script src="three.min.js" defer></script><script src="hero3d.js" defer></script>')
+                scripts='<script src="hero3d.js" defer></script>')
 
 
 def founders():
@@ -161,7 +204,7 @@ def founders():
     ]
     body = hero + "".join(f'<section class="sec-tight{" field" if k % 2 == 0 else ""}" data-side="founder"><div class="wrap">{s}</div></section>' for k, s in enumerate(secs)) + \
         f'<section class="sec-tight"><div class="wrap stack">{MATCH_CAVEAT}</div></section>' + \
-        closing_band("Start at the stage you're at.", "First raise, follow-on round or established shareholders: choose the tools that fit your circumstances. Nothing forces you through every stage.") + sample()
+        between("founder") + closing_band("Start at the stage you're at.", "First raise, follow-on round or established shareholders: choose the tools that fit your circumstances. Nothing forces you through every stage.") + sample()
     return page("founders.html", "Finpulse for founders", "Prepare your company in private, organise financial information and documents, manage your round and maintain investor relations.", body,
                 "Finpulse page for founders. Walks through preparing a profile, financial figures, introductions, conversations, closing a round and investor relations, each with a recreated product screen. Light glass-style marketing page.")
 
@@ -179,23 +222,6 @@ def investors():
     ]
     body = hero + "".join(f'<section class="sec-tight{" field" if k % 2 == 0 else ""}" data-side="investor"><div class="wrap">{s}</div></section>' for k, s in enumerate(secs)) + \
         f'<section class="sec-tight"><div class="wrap stack">{MATCH_CAVEAT}{VERIFY_CAVEAT}</div></section>' + \
-        closing_band("A workspace for the way you invest.", "Join without a subscription fee at present. Use the tools relevant to you, whether you are exploring new companies or organising the ones you hold.") + sample()
+        between("investor") + closing_band("A workspace for the way you invest.", "Join without a subscription fee at present. Use the tools relevant to you, whether you are exploring new companies or organising the ones you hold.") + sample()
     return page("investors.html", "Finpulse for investors", "Define your investment criteria, compare business profiles, organise conversations and review company reporting in Finpulse.", body,
                 "Finpulse page for investors. Covers investment criteria and deal flow, comparable founder profiles, relationship pages, private deal records and portfolio reporting, each with a recreated product screen. Light glass-style marketing page.")
-
-
-def features():
-    groups = [("Prepare the business", "founder", [("Investment readiness", "Profile strength, At a glance, the Business blueprint, the Financial hub, funding and dilution, the pitch deck and one-pager, and your Companies House dates.", "readiness.html")]),
-              ("Understand the fit", "investor", [("Discovery and matching", "Investors set against a raise, founders set against a thesis, comparable profiles, side-by-side comparison and introductions both sides choose.", "discovery.html")]),
-              ("Work through the details", "founder", [("Engagement and pipeline", "One page per relationship, a central inbox, private notes, meetings, a board that moves by itself, invite links and team seats.", "engagement.html"),
-                                                       ("Data rooms and document control", "Folders for your company type, access set per investor down to a single file, NDAs, codes, watermarks and viewing records.", "data-room.html"),
-                                                       ("Fundraising and closing", "Rounds, instruments and terms, a private deal per investor, commitments the founder accepts, and the signed record.", "closing.html")]),
-              ("Continue beyond the round", "investor", [("Investor relations and portfolio", "Shareholder records and certificates, updates, reporting requirements, reviewed figures and portfolio charts.", "investor-relations.html")])]
-    out = ""
-    for g, side, links in groups:
-        tiles = "".join(f'<a class="tile-link glass" href="{h}"><strong>{t}</strong><p>{d}</p><span class="textlink" style="width:fit-content">Open {t.lower()}</span></a>' for t, d, h in links)
-        out += f'<section class="sec-tight" data-side="{side}"><div class="wrap stack-lg"><h2 data-beat="{side}">{g}</h2><div class="tiles">{tiles}</div></div></section>'
-    hero = '''<section class="page-hero"><div class="wrap"><p class="crumbs">Features</p><h1>The tools behind a better-organised investment journey.</h1>
-<p class="lede">Finpulse supports both sides of the work, from the first business profile to the latest investor update. Explore by the task you are trying to complete. You do not have to learn the whole platform first.</p></div></section>'''
-    return page("features.html", "Finpulse features", "From business preparation and financial information to document permissions, fundraising records and portfolio reporting.", hero + out + closing_band(),
-                "Finpulse features index. Groups the six product areas by job: investment readiness, discovery and matching, engagement and pipeline, data rooms, fundraising and closing, investor relations and portfolio.")

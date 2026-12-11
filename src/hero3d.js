@@ -4,8 +4,17 @@
 (function () {
   "use strict";
   var host = document.querySelector(".scene");
-  if (!host || !window.THREE) return;
+  if (!host) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.innerWidth < 861) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+  try { if (!document.createElement("canvas").getContext("webgl2")) return; } catch (e) { return; }
+  /* The 3D library is only fetched on screens that will use it, and only once the page itself has loaded. */
+  var me = document.currentScript, lib = me && me.src ? me.src.replace(/hero3d\.js.*$/, "three.min.js") : "three.min.js";
+  function fetchLib() { var s = document.createElement("script"); s.src = lib; s.async = true; s.onload = start; document.head.appendChild(s); }
+  function later() { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(fetchLib); }
+  if (document.readyState === "complete") later(); else window.addEventListener("load", later);
+  function start() {
+  if (!window.THREE) return;
   var T = window.THREE, canvas = document.createElement("canvas"), renderer;
   canvas.className = "gl"; canvas.setAttribute("aria-hidden", "true");
   try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); }
@@ -103,13 +112,13 @@
   function outExpo(x) { return x >= 1 ? 1 : 1 - Math.pow(2, -9 * x); }
   function outBack(x) { var c = 1.35, y = x - 1; return 1 + (c + 1) * y * y * y + c * y * y; }
   function beatAt(u) { return u < 0.06 ? u / 0.06 : u < 0.12 ? 1 - (u - 0.06) / 0.06 : u < 0.18 ? (u - 0.12) / 0.06 * 0.62 : u < 0.24 ? (1 - (u - 0.18) / 0.06) * 0.62 : 0; }
-  var PERIOD = 4.6, START = 6.4, mx = 0, my = 0, shown = false, running = true;
+  var PERIOD = 4.6, START = 2.4, mx = 0, my = 0, shown = false, running = true;
 
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
     var t = now / 1000;
-    var a = outExpo(clamp(t / 2.6)), b = clamp((t - 2.0) / 2.2), bo = b <= 0 ? 0 : outBack(b), d = clamp((t - 4.1) / 1.8);
+    var a = outExpo(clamp(t / 1.0)), b = clamp((t - 0.45) / 0.9), bo = b <= 0 ? 0 : outBack(b), d = clamp((t - 1.15) / 0.7);
     d = d * d * (3 - 2 * d);
     var u = t > START ? ((t - START) % PERIOD) / PERIOD : 1, k = t > START ? beatAt(u) : 0;
     P.position.set(HOME_P.x - (1 - a) * 3.6, HOME_P.y - (1 - a) * 0.3 + Math.sin(t * 0.7) * 0.045 * a, HOME_P.z);
@@ -138,4 +147,5 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden) running = false; else if (!running) { running = true; requestAnimationFrame(frame); } });
   canvas.addEventListener("webglcontextlost", function () { running = false; host.classList.remove("gl-on"); });
   requestAnimationFrame(frame);
+  }
 })();

@@ -1,10 +1,17 @@
+import re
+
 from lib import *
 from pages_a import MATCH_CAVEAT, VERIFY_CAVEAT, s_glance, s_messages, s_folders
 from screens_live import s_dilution, s_discover_live, s_board_live, s_round_live, s_review_live
 
 
+DIRECTORY = {}   # page -> (name, [(section id, label, side)]), filled by product() and read by features()
+
+
 def product(fname, crumb, title, desc, h1, lede, side, caps, faqs, related, cta, caveats=""):
     nav = "".join(f'<a href="#{c["id"]}">{c["nav"]}</a>' for c in caps)
+    words = lambda c: re.sub(r"<[^>]+>|[^a-z0-9 ]", " ", " ".join([c["h"], *c["p"], *c.get("pts", [])]).lower())   # what the search box looks through
+    DIRECTORY[fname] = (crumb, [(c["id"], c["nav"], c.get("side", side), words(c)) for c in caps])
     out = ""
     for k, c in enumerate(caps):
         s = c.get("side", side)
@@ -202,11 +209,11 @@ def pricing():
         return f'<div class="price" data-m="{m}" data-y="{y}">{m}</div>'
     plans = f'''<div class="plans" id="founder-plans">
 <div class="plan glass" data-side="founder"><span class="for">Getting ready</span><h3>Founder Free</h3><div class="price">£0</div><p class="muted small">No card needed to start.</p>
-<ul><li>Profile, At a glance and Business blueprint</li><li>Built or uploaded pitch deck, one-pager and share link</li><li>Financial hub figures, charts and measures</li><li>Purpose of funds and a light cap table</li><li>Data room with 1 GB, sharing, NDAs and codes</li><li>5 introduction requests a month</li><li>Messages, meetings and your pipeline</li><li>Commitments and closing records</li></ul><a class="btn btn-ghost" href="{SIGNUP_F}">Start free</a></div>
+<ul><li>Profile, At a glance and Business blueprint</li><li>Built or uploaded pitch deck, one-pager and share link</li><li>Financial hub figures, charts and measures</li><li>Purpose of funds and a light cap table</li><li>Data room with 1 GB, sharing, NDAs and codes</li><li>5 introduction requests a month</li><li>Messages, meetings and your pipeline</li><li>Commitments and closing records</li></ul><a class="btn btn-ghost" href="{SIGNUP_F}?plan=free">Start free</a></div>
 <div class="plan glass" data-side="founder"><span class="for">After the round</span><h3>Founder Manage</h3>{price("£89.99 <small>a month + VAT</small>", "£899.90 <small>a year + VAT</small>")}<p class="muted small">14-day free trial. For looking after shareholders.</p>
-<ul><li>Everything in Founder Free</li><li>Cap table kept up to date after each round</li><li>Investor updates, by form or uploaded report</li><li>Share certificates and shareholder documents</li><li>Exports of the cap table and shareholder records</li><li>20 introduction requests a month</li><li>10 GB of data room storage</li></ul><a class="btn btn-primary" href="{SIGNUP_F}">Try Manage free for 14 days</a></div>
+<ul><li>Everything in Founder Free</li><li>Cap table kept up to date after each round</li><li>Investor updates, by form or uploaded report</li><li>Share certificates and shareholder documents</li><li>Exports of the cap table and shareholder records</li><li>20 introduction requests a month</li><li>10 GB of data room storage</li></ul><a class="btn btn-primary" data-plan-link href="{SIGNUP_F}?plan=manage&amp;billing=monthly">Try Manage free for 14 days</a></div>
 <div class="plan glass feat" data-side="founder"><span class="for">Actively raising</span><h3>Founder Raise</h3>{price("£129.99 <small>a month + VAT</small>", "£1,299.90 <small>a year + VAT</small>")}<p class="muted small">14-day free trial. Includes everything in Manage.</p>
-<ul><li>Unlimited introduction requests, within fair use</li><li>20 GB of data room storage</li><li>Forecasts and scenarios: bear, base and bull</li><li>Downloadable Financial hub reports</li><li>Several data rooms, end dates and watermarks</li><li>Who opened what, page by page</li><li>Decline-reason insights and who viewed your profile</li><li>Closing overview with a checklist</li></ul><a class="btn btn-primary" href="{SIGNUP_F}">Try Raise free for 14 days</a></div>
+<ul><li>Unlimited introduction requests, within fair use</li><li>20 GB of data room storage</li><li>Forecasts and scenarios: bear, base and bull</li><li>Downloadable Financial hub reports</li><li>Several data rooms, end dates and watermarks</li><li>Who opened what, page by page</li><li>Decline-reason insights and who viewed your profile</li><li>Closing overview with a checklist</li></ul><a class="btn btn-primary" data-plan-link href="{SIGNUP_F}?plan=raise&amp;billing=monthly">Try Raise free for 14 days</a></div>
 <div class="plan glass" data-side="investor" id="investors"><span class="for">Every investor</span><h3>Investor workspace</h3><div class="price">Free <small>currently</small></div><p class="muted small">Open to investors worldwide.</p>
 <ul><li>Deal flow against your criteria, with every filter</li><li>Compare up to three founders</li><li>Pipeline, messages and meetings</li><li>Documents shared with you, filed by company</li><li>Your private deal records</li><li>Reporting requirements and portfolio charts</li></ul><a class="btn btn-primary" href="{SIGNUP_I}">Join as an investor</a></div></div>'''
     Y, N = '<span class="yes" role="img" aria-label="Included"></span>', '<span class="no" role="img" aria-label="Not included">–</span>'
@@ -237,8 +244,10 @@ def pricing():
 <section class="sec-tight"><div class="wrap stack-lg" data-beat="founder">{plans}
 <p class="caveat">Some Founder Raise tools are open to every founder for now: the dilution calculator, extra deck templates and fonts, the PowerPoint download, and the names of people who open your share link.</p></div></section>
 <section class="sec-tight band-white" id="compare"><div class="wrap stack-lg"><h2 data-beat="founder">Compare founder plans</h2>
-<div class="cmp-wrap glass"><table class="cmp"><thead><tr><th scope="col">What you can do</th><th scope="col">Founder Free</th><th scope="col">Founder Manage</th><th scope="col">Founder Raise</th></tr></thead><tbody>{tr}</tbody></table></div></div></section>
-<section class="sec-tight" id="billing"><div class="wrap stack-lg"><h2 data-beat="both">Billing questions</h2>{billing}</div></section>'''
+<div class="cmp-pick seg" role="group" aria-label="Plan to compare"><button type="button" data-cmp="1" aria-pressed="true">Free</button><button type="button" data-cmp="2" aria-pressed="false">Manage</button><button type="button" data-cmp="3" aria-pressed="false">Raise</button></div>
+<div class="cmp-wrap glass"><table class="cmp" data-show="1"><thead><tr><th scope="col">What you can do</th><th scope="col">Founder Free</th><th scope="col">Founder Manage</th><th scope="col">Founder Raise</th></tr></thead><tbody>{tr}</tbody></table></div></div></section>
+<section class="sec-tight" id="billing"><div class="wrap stack-lg"><h2 data-beat="both">Billing questions</h2>{billing}
+<p class="also">Want to look before choosing? <a href="features.html">Explore the product</a><a href="organisations.html">Talk about a partnership</a><a href="contact.html">Ask a question</a></p></div></section>'''
     return page("pricing.html", "Finpulse pricing", "Compare founder plans and the current free investor workspace. Founder Free, Founder Manage and Founder Raise, monthly or annual.", body + closing_band(),
                 "Finpulse pricing page. Shows Founder Free, Founder Manage and Founder Raise with a monthly and annual toggle, the free investor workspace, a full plan comparison table and billing questions.")
 
@@ -258,6 +267,8 @@ def trust():
         ("What Finpulse is", "Software. Founders prepare materials, compare investor criteria, request introductions and record round progress. Investors compare profiles, review what is shared with them and keep records. Both sides choose whom to contact."),
         ("What Finpulse is not", "Finpulse is not FCA-authorised. It does not advise on investments, tax or law, negotiate for you, execute investment orders, sign transaction documents, handle investment money or issue shares."),
         ("How Finpulse is paid", "Software subscriptions only. No fee depends on an introduction, an investment or the amount raised. Ranking and placement are never sold."),
+        ("Protecting your account", "Sign in with a password, Google or LinkedIn, and add two-step sign-in with an authenticator app from Settings. You can report a person or a piece of content, and block someone, on every plan."),
+        ("Your data is yours to take or remove", "Download a copy of your data or delete your account yourself, from Settings, without asking us first."),
         ("Your data", "Finpulse Solutions Limited is registered with the Information Commissioner's Office, registration ZC260216. The privacy notice sets out what is collected, why, who processes it and how long it is kept."),
     ])
     body = f'''<section class="page-hero" data-side="investor"><div class="wrap"><p class="crumbs">Trust and verification</p><h1>Confidence begins with knowing what you control.</h1>
@@ -288,6 +299,12 @@ def about():
 <div class="glass" style="padding:26px"><h3>Our vision</h3><p class="muted" style="margin-top:8px">A more connected, transparent and accessible private investment ecosystem.</p></div>
 <div class="glass" style="padding:26px"><h3>Our mission</h3><p class="muted" style="margin-top:8px">Give founders and investors the tools to work with clarity, confidence and control throughout the investment lifecycle.</p></div></div></div></section>
 <section class="sec-tight"><div class="wrap stack-lg"><h2 data-beat="both">What we believe</h2><div class="values">{vals}</div></div></section>
+<section class="sec-tight"><div class="wrap split split-top"><h2 data-beat="investor">Innovation, used on purpose.</h2><div class="stack"><p>We add technology where it removes repeated work, and nowhere else. A pipeline board that moves by itself when something happens. Figures entered once and sent to each investor in the form they asked for. Company dates read from the public register so nobody retypes them.</p>
+<p>We leave judgement to people. Finpulse compares stated criteria. It does not score a business, recommend an investment or predict an outcome.</p></div></div></section>
+<section class="sec-tight band-white"><div class="wrap founder-note"><div class="stack" data-beat="founder"><h2>A note from the founder.</h2></div>
+<div class="stack"><p>I'm Avvan Nanabhai, and I started Finpulse. My working life has been in finance: I began in credit, and for the past seven years I have worked in a company finance team, moving from finance assistant to finance controller.</p>
+<p class="draft" data-draft>To be written with Avvan before this page is published: what he saw from inside a finance role that made him start Finpulse, in his own words. Nothing will be invented here.</p>
+<p class="sign">Avvan Nanabhai<span>Founder, Finpulse Solutions Limited</span></p></div></div></section>
 <section class="sec-tight"><div class="wrap split split-top"><h2 data-beat="founder">Built in the UK, for UK businesses.</h2><div class="stack"><p>Finpulse is made by Finpulse Solutions Limited, a company registered in England and Wales and working from Edinburgh. It is built around UK company records, sterling and the way UK rounds are put together, and it is open to investors anywhere in the world.</p>
 <p>Technology is our tool. People are our purpose.</p><p><a class="textlink" href="contact.html">Get in touch</a></p></div></div></section>'''
     return page("about.html", "About Finpulse", "Why Finpulse is built around people, information, trust and continuity throughout the investment lifecycle.", body + closing_band(),
@@ -349,3 +366,69 @@ def contact():
 <p>VAT number GB 485119278. ICO registration ZC260216.</p><p><a class="textlink" href="https://www.linkedin.com/company/finpulse-solutions">Finpulse on LinkedIn</a></p></div></div></section>'''
     return page("contact.html", "Contact Finpulse", "Get in touch about founder or investor accounts, billing, organisations or privacy.", body,
                 "Contact page for Finpulse with the support email address, the topics to write about and the company's registered details.")
+
+
+def features():
+    """A directory: every capability on the six product pages, findable by name or by side."""
+    for build in (readiness, discovery, engagement, dataroom, closing, ir):
+        build()                                   # fills DIRECTORY
+    groups = [("Prepare the business", "Profile, figures, pitch and documents, built in private before anyone sees them.", "founder", ["readiness.html"]),
+              ("Understand the fit", "Founders and investors set against each other's stated criteria, and introductions both sides choose.", "investor", ["discovery.html"]),
+              ("Work through the details", "Conversations, documents and the round itself, with access decided person by person.", "founder", ["engagement.html", "data-room.html", "closing.html"]),
+              ("Continue beyond the round", "Shareholder records, updates, reporting and a portfolio built from reviewed figures.", "investor", ["investor-relations.html"])]
+    who = {"founder": "Founders", "investor": "Investors"}
+    out = ""
+    for g, d, side, pages in groups:
+        items, opens = "", ""
+        for pg in pages:
+            name, caps = DIRECTORY[pg]
+            opens += f'<p><a class="textlink" href="{pg}">{name}</a></p>'
+            caps = [(cid, f"{name}, {lab.lower()}" if lab.lower().startswith(("for ", "what finpulse")) else lab, sd, kw) for cid, lab, sd, kw in caps]   # a label must make sense on its own
+            items += "".join(f'<li data-who="{sd}" data-k="{(lab + " " + name).lower()} {kw}"><a href="{pg}#{cid}">{lab}<span>{who.get(sd, "Both sides")}</span></a></li>' for cid, lab, sd, kw in caps)
+        out += f'<div class="dir-group" data-side="{side}"><div><h2>{g}</h2><p>{d}</p>{opens}</div><ul class="dir-list">{items}</ul></div>'
+    hero = '''<section class="page-hero"><div class="wrap"><p class="crumbs">Features</p><h1>Find the part of Finpulse you need.</h1>
+<p class="lede">Everything the platform does today, grouped by the job you are trying to get done. Each link opens the screen and the limits for that capability.</p>
+<div class="dir-find" data-dir><label class="sr" for="dirq">Search features</label><input id="dirq" type="search" placeholder="Search, for example NDA or cap table" autocomplete="off">
+<span class="seg" role="group" aria-label="Show features for"><button type="button" data-dir-who="all" aria-pressed="true">Everyone</button><button type="button" data-dir-who="founder" aria-pressed="false">Founders</button><button type="button" data-dir-who="investor" aria-pressed="false">Investors</button></span></div></div></section>'''
+    body = hero + f'<section class="sec-tight"><div class="wrap" data-beat="both">{out}<p class="dir-none" hidden aria-live="polite">Nothing matches that. Try a shorter word, or <a href="contact.html">ask us</a>.</p></div></section>'
+    return page("features.html", "Finpulse features", "A directory of everything Finpulse does today, from business preparation and document permissions to fundraising records and portfolio reporting.", body + closing_band(),
+                "Finpulse features directory. Lists every capability across investment readiness, discovery and matching, engagement and pipeline, data rooms, fundraising and closing, investor relations and portfolio, with search and a founder or investor filter.")
+
+
+def organisations():
+    who = "".join(f"<div><h3>{h}</h3><p>{p}</p></div>" for h, p in [
+        ("Accelerators", "Run a private community for a cohort, by invitation only, with posts, members and events."),
+        ("Incubators", "Give early founders one structured way to prepare a profile, figures and a data room before they speak to anyone."),
+        ("Angel networks", "Each member works in their own investor workspace: their criteria, their notes and their private deal records."),
+        ("University programmes", "Invite student and spin-out founders by link, so they arrive already connected to the people supporting them."),
+        ("Professional advisers", "Join a client's workspace on a team seat, with access only to the areas the client chooses.")])
+    caps = [
+        ("Communities for the people you already support.", ["Founders have their communities and investors have theirs. Each has posts with replies, a member list and events.",
+            "An accelerator's cohort community is private: people join by invitation, and the member list stays hidden until an organiser switches it on."], None, "investor"),
+        ("Bring people in already connected.", ["An invite link connects someone to you the moment they join, with no introduction request to wait for. Use it for the founders in a programme, or the investors in a network.",
+            "Being invited does not change what anyone can see. Each founder still decides their own visibility and what they share, file by file."], None, "founder"),
+        ("A seat for the adviser, with limits.", ["A founder can give an accountant, lawyer or mentor a seat on their team and choose the areas that person can open, such as the Financial hub or the data room.",
+            "The founder remains the owner and can change or remove a seat at any time."], s_team(), "founder"),
+        ("One structure for every company.", ["Every founder profile follows the same structure: problem and solution, team, funding, figures, one-pager and deck. A network's members compare businesses, not presentation styles.",
+            "Each fact carries its source, so what has been checked stays apart from what a founder has entered."], s_compare(), "investor")]
+    out = ""
+    for k, (h, ps, sc, sd) in enumerate(caps):
+        text = f'<div class="stack" data-beat="{sd}"><h2>{h}</h2>{"".join(f"<p>{x}</p>" for x in ps)}</div>'
+        out += (f'<section class="cap{" field" if k % 2 == 0 else ""}" data-side="{sd}"><div class="wrap"><div class="split{" flip" if k % 2 else ""}">{text}<div>{sc}</div></div></div></section>' if sc
+                else f'<section class="cap{" field" if k % 2 == 0 else ""}" data-side="{sd}"><div class="wrap"><div class="split split-top">{text.replace("</h2>", "</h2></div><div class=\"stack\">", 1)}</div></div></section>')
+    mail = "mailto:info@finpulse.co.uk?subject=Finpulse%20for%20organisations"
+    body = f'''<section class="page-hero" data-side="investor"><div class="wrap"><p class="crumbs">For organisations</p><h1>You already know the people. Give the work between them a home.</h1>
+<p class="lede">Accelerators, incubators, angel networks, university programmes and advisers support founders and investors every day. Finpulse offers them the same tools every member has, arranged around the group you run.</p>
+<div class="cta-row" style="margin-top:26px"><a class="btn btn-primary" href="{mail}">Talk to us about your programme</a><a class="btn btn-ghost" href="features.html">Explore the product</a></div></div></section>
+<section class="sec-tight"><div class="wrap"><div class="who-grid">{who}</div></div></section>{out}
+<section class="sec-tight"><div class="wrap split split-top"><h2 data-beat="both">What is not here yet.</h2><div class="stack"><p>Finpulse does not have a separate organisation dashboard, bulk onboarding or a white-label version today. Everything on this page uses tools that founders and investors already have.</p>
+<p>If your programme needs something specific, tell us what it is. We would rather hear it than guess.</p><p><a class="textlink" href="{mail}">Email info@finpulse.co.uk</a></p></div></div></section>'''
+    return page("organisations.html", "Finpulse for organisations", "How accelerators, incubators, angel networks, university programmes and advisers can use Finpulse communities, invite links, team seats and standard profiles.", body + closing_band(),
+                "Finpulse for organisations. Explains how accelerators, incubators, angel networks, university entrepreneurship programmes and professional advisers can use existing Finpulse tools: communities, invite links, team seats and standard founder profiles.")
+
+
+def notfound():
+    body = '''<section class="nf"><div class="wrap"><svg viewBox="0 0 320 60" aria-hidden="true"><path d="M4 30H110L124 8L146 52L160 30H196" fill="none" stroke="#881bf5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 30H316" fill="none" stroke="#fe822d" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/></svg>
+<h1>We can't find that page.</h1><p class="lede" style="margin:16px auto 0;max-width:46ch">The address may have changed, or the page may never have existed. Nothing is wrong with your account.</p>
+<ul><li><a class="btn btn-primary" href="index.html">Go to the home page</a></li><li><a class="btn btn-ghost" href="features.html">Features</a></li><li><a class="btn btn-ghost" href="pricing.html">Pricing</a></li><li><a class="btn btn-ghost" href="faq.html">FAQ</a></li><li><a class="btn btn-ghost" href="contact.html">Contact</a></li></ul></div></section>'''
+    return page("404.html", "Page not found | Finpulse", "This page could not be found on the Finpulse website.", body)

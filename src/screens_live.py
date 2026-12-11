@@ -44,11 +44,12 @@ def s_board_live():
 
 def s_round_live():
     rows = "".join(f'<tr data-amt="{a}" data-state="{s}"><td>{n}</td><td class="n">£{a:,}</td><td class="n" data-cell></td></tr>' for n, a, s in [
-        ("Calder Row Angels", 200000, "ok"), ("Priya Nair", 60000, "ok"), ("Daniel Reyes", 50000, "ask"), ("Fennick Ventures", 150000, "ask")])
+        ("Calder Row Angels", 200000, "paid"), ("Priya Nair", 60000, "ok"), ("Daniel Reyes", 50000, "ask"), ("Fennick Ventures", 150000, "ask")])
     return win("founder", "Closing room", "Seed round · Ordinary shares", f'''<div class="g2" id="rd" data-raise="450000"><div class="card"><h5>Accepted so far</h5>
 <div class="num"><span data-acc>£260,000</span> <span class="muted" style="font-size:.9rem;font-weight:500">of <span data-target>£450,000</span></span></div>
 <div class="meter" style="margin:10px 0"><i style="width:58%" data-meter></i></div><p class="muted" style="font-size:.78rem" aria-live="polite" data-msg>Two commitments are waiting for your decision.</p></div>
-<div class="card"><h5>Each investor's private deal</h5><table class="t"><tbody>{rows}</tbody></table></div></div>''', 5, tilt=False)
+<div class="card"><h5>Each investor's private deal</h5><table class="t"><tbody>{rows}</tbody></table></div>
+<ol class="states"><li><strong>Committed</strong>An investor states what they intend to invest. Nothing has moved.</li><li><strong>Accepted</strong>You accept it yourself. Accepted commitments never total more than the raise.</li><li><strong>Money confirmed</strong>You record that the funds have arrived. Finpulse never handles the money.</li><li><strong>Recorded as closed</strong>Possible once the money is confirmed in every accepted deal.</li></ol></div>''', 5, tilt=False)
 
 
 def s_review_live():
@@ -58,3 +59,19 @@ def s_review_live():
 <div class="rowx" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><button type="button" class="btn btn-ghost btn-sm" data-ask>Ask a question</button><button type="button" class="btn btn-primary btn-sm" data-accept>Accept update</button></div>
 <p class="note" aria-live="polite" data-rvmsg>Figures reach your charts only after you accept them.</p></div>
 <div class="card"><h5>Monthly revenue in your portfolio view</h5><div class="bars" role="img" aria-label="Bar chart of accepted monthly revenue, with November waiting for review">{bars}</div><div class="axis"><span>Jun</span><span>Nov</span></div></div></div>''', 5, tilt=False)
+
+
+def s_report_flow():
+    """Home page: a founder's update, the investor's review, and the portfolio chart it feeds once accepted."""
+    bars = "".join(f'<i style="height:{h}%"></i>' for h in [52, 58, 61, 66, 70]) + '<i class="f" style="height:74%" data-newbar></i>'
+    fig = lambda cls="": f'<div class="g3{cls}"><div><h5>Revenue</h5><div class="num">£21,400</div></div><div><h5>Cash</h5><div class="num">£212,000</div></div><div><h5>Runway</h5><div class="num">9 months</div></div></div>'
+    return f'''<div class="flow" id="rv">
+<div class="flow-step glass" data-side="founder"><p class="flow-who"><span class="portrait sm">{face("MO")}</span><span><strong>Maya sends the November update</strong>Founder, Tidewell</span></p>
+{fig()}<p class="note">Entered once. Each investor receives the figures they asked to see.</p><span class="tag ok">Sent to 3 shareholders</span></div>
+<div class="flow-step glass" data-side="investor"><p class="flow-who"><span class="portrait sm">{face("DR")}</span><span><strong>Daniel reviews it</strong>Angel investor</span></p>
+<div data-figs class="locked">{fig()}</div><div class="rowx"><span class="tag warn" data-state>Not yet reviewed</span></div>
+<div class="flow-acts"><button type="button" class="btn btn-ghost btn-sm" data-ask>Ask a question</button><button type="button" class="btn btn-primary btn-sm" data-accept>Accept update</button></div>
+<p class="note" aria-live="polite" data-rvmsg>Figures reach your charts only after you accept them.</p></div>
+<div class="flow-step glass" data-side="investor"><p class="flow-who"><span class="portrait sm">{face("DR")}</span><span><strong>Daniel's portfolio</strong>Tidewell, monthly revenue</span></p>
+<div class="bars" role="img" aria-label="Bar chart of accepted monthly revenue, with November waiting for review">{bars}</div><div class="axis"><span>Jun</span><span>Nov</span></div>
+<p class="note">Charts show figures the founder submitted and the investor accepted. They are not independent valuations.</p></div></div>'''
