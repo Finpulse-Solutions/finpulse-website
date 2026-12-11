@@ -515,3 +515,6 @@ button.tag:hover{filter:brightness(.95)}
 /* keep the recreated product screens readable now that the page text is smaller */
 .win{font-size:13.5px}
 @media (max-width:860px){html{font-size:97%}}
+
+/* the hero mark: a little smaller than its column, centred */
+@media (min-width:861px){.scene{width:82%;margin-inline:auto}}
