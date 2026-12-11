@@ -383,7 +383,7 @@ def features():
         for pg in pages:
             name, caps = DIRECTORY[pg]
             opens += f'<p><a class="textlink" href="{pg}">{name}</a></p>'
-            caps = [(cid, f"{name}, {lab.lower()}" if lab.lower().startswith(("for ", "what finpulse")) else lab, sd, kw) for cid, lab, sd, kw in caps]   # a label must make sense on its own
+            caps = [(cid, f"{name}, {lab[0].lower() + lab[1:]}" if lab.lower().startswith(("for ", "what finpulse")) else lab, sd, kw) for cid, lab, sd, kw in caps]   # a label must make sense on its own
             items += "".join(f'<li data-who="{sd}" data-k="{(lab + " " + name).lower()} {kw}"><a href="{pg}#{cid}">{lab}<span>{who.get(sd, "Both sides")}</span></a></li>' for cid, lab, sd, kw in caps)
         out += f'<div class="dir-group" data-side="{side}"><div><h2>{g}</h2><p>{d}</p>{opens}</div><ul class="dir-list">{items}</ul></div>'
     hero = '''<section class="page-hero"><div class="wrap"><p class="crumbs">Features</p><h1>Find the part of Finpulse you need.</h1>
