@@ -1,6 +1,6 @@
 """Builds the Finpulse marketing website.
 
-    python3 src/build.py            -> ./docs    (what GitHub Pages serves at finpulse.co.uk)
+    python3 src/build.py            -> ./public  (the folder the host serves at finpulse.co.uk)
     python3 src/build.py --preview  -> ./preview (flat .html files with relative links, for a private preview)
 
 Pages are written in pages_a.py and pages_b.py; layout, navigation and the recreated product screens are in lib.py.
@@ -48,7 +48,7 @@ def for_production(name, html):
 
 def main():
     preview = "--preview" in sys.argv
-    out = ROOT / ("preview" if preview else "docs")
+    out = ROOT / ("preview" if preview else "public")
     if out.exists():
         shutil.rmtree(out)
     out.mkdir()
@@ -68,8 +68,6 @@ def main():
         urls = "".join(f"<url><loc>{SITE}{url(n)}</loc></url>" for n in PAGES)
         (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
-        (out / "CNAME").write_text("finpulse.co.uk\n", encoding="utf-8")   # GitHub Pages custom domain
-        (out / ".nojekyll").write_text("", encoding="utf-8")                # serve the files exactly as they are
         (out / "404.html").write_text(for_production("index", a.home()).replace("<title>Finpulse</title>", "<title>Page not found | Finpulse</title>"), encoding="utf-8")
     print("built", len(PAGES), "pages into", out.name)
 
