@@ -102,7 +102,7 @@ def footer():
         ("Platform", [("All features", "features.html"), ("Engagement and pipeline", "engagement.html"), ("Pricing", "pricing.html"), ("Trust and verification", "trust.html"), ("Sign in", SIGNIN)]),
         ("Company", [("About", "about.html"), ("For organisations", "organisations.html"), ("FAQ", "faq.html"), ("Contact", "contact.html"), ("Terms of use", APP + "/terms"), ("Privacy notice", APP + "/privacy"), ("Cookie notice", APP + "/cookie-notice")]),
     ]
-    ch = "".join(f'<div><h4>{t}</h4><ul>{"".join(f"<li><a href={chr(34)}{h}{chr(34)}>{l}</a></li>" for l, h in ls)}</ul></div>' for t, ls in cols)
+    ch = "".join(f'<div><h2 class="fh">{t}</h2><ul>{"".join(f"<li><a href={chr(34)}{h}{chr(34)}>{l}</a></li>" for l, h in ls)}</ul></div>' for t, ls in cols)
     return f'''<footer class="ftr"><div class="wrap">
 <div class="ftr-grid"><div class="stack"><a class="brand" href="index.html">{LOGO}<span>Finpulse</span></a>
 <p class="muted" style="max-width:30ch">The fundraising and investor relations workspace for UK businesses and investors worldwide.</p>
@@ -166,7 +166,7 @@ def faq(items):
 def win(side, title, crumb, body, rail=1, tilt=True):
     r = "".join(f'<i{" class=on" if i == rail else ""}></i>' for i in range(6))
     return (f'<div class="win" data-side="{side}"{" data-tilt" if tilt else ""}><div class="win-body"><div class="rail" aria-hidden="true"><b></b>{r}</div>'
-            f'<div class="pane"><div class="pane-top"><h4>{title}</h4><span class="crumb">{crumb}</span></div>{body}</div></div></div>')
+            f'<div class="pane"><div class="pane-top"><p class="h4">{title}</p><span class="crumb">{crumb}</span></div>{body}</div></div></div>')
 
 
 FACES = {  # drawn portraits for the sample people: skin, hair, top, hair style
@@ -201,7 +201,7 @@ def s_readiness():
 <div class="card"><div class="rowx" style="justify-content:flex-start;gap:14px"><div class="ring act-ring" style="--v:82"><span>82</span></div>
 <div><div class="tag ok">Intro-ready</div><p style="margin-top:8px;font-size:.8rem">70 makes you intro-ready. The rest strengthens your profile.</p></div></div>
 <div class="rowx" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span><strong>Visible to investors</strong><br><span class="muted" style="font-size:.76rem">Off until you switch it on</span></span><span class="sw on act-sw" role="img" aria-label="On"></span></div></div>
-<div class="card"><h5>What makes up your score</h5><div class="rows">{rows}</div></div></div>''', 1)
+<div class="card"><p class="h5">What makes up your score</p><div class="rows">{rows}</div></div></div>''', 1)
 
 
 def s_finhub():
@@ -209,10 +209,10 @@ def s_finhub():
     fs = [72, 79, 86, 95]
     bars = "".join(f'<i style="height:{h}%"></i>' for h in hs) + "".join(f'<i class="f" style="height:{h}%"></i>' for h in fs)
     return win("founder", "Financial hub", "Overview", f'''<div class="g3" style="margin-bottom:10px">
-<div class="card"><h5>Revenue, last 12 months</h5><div class="num">£184,200</div><span class="tag">Entered by you</span></div>
-<div class="card"><h5>Gross margin</h5><div class="num">71%</div><span class="tag">From your figures</span></div>
-<div class="card"><h5>Cash runway</h5><div class="num">9 months</div><span class="tag">From your figures</span></div></div>
-<div class="card"><div class="rowx"><h5 style="margin:0">Monthly revenue</h5><span><span class="tag acc">Actual</span> <span class="tag">Your projection</span></span></div>
+<div class="card"><p class="h5">Revenue, last 12 months</p><div class="num">£184,200</div><span class="tag">Entered by you</span></div>
+<div class="card"><p class="h5">Gross margin</p><div class="num">71%</div><span class="tag">From your figures</span></div>
+<div class="card"><p class="h5">Cash runway</p><div class="num">9 months</div><span class="tag">From your figures</span></div></div>
+<div class="card"><div class="rowx"><p class="h5" style="margin:0">Monthly revenue</p><span><span class="tag acc">Actual</span> <span class="tag">Your projection</span></span></div>
 <div class="bars act-bars" role="img" aria-label="Bar chart: eight months of actual revenue rising from £11,900 to £23,100, then four projected months">{bars}</div>
 <div class="axis"><span>May</span><span>Aug</span><span>Dec</span><span>Apr 2027</span></div></div>''', 2)
 
@@ -221,8 +221,8 @@ def s_funding():
     al = "".join(f'<div><div class="rowx"><span>{n}</span><strong>{p}%</strong></div><div class="meter"><i style="width:{p}%"></i></div></div>'
                  for n, p in [("Product and engineering", 45), ("Sales and marketing", 30), ("Operations", 15), ("Working capital", 10)])
     return win("founder", "Funding", "Purpose of funds and dilution", f'''<div class="g2">
-<div class="card"><h5>Raising £450,000 for</h5><div class="stack" style="gap:10px">{al}</div></div>
-<div class="card"><h5>Dilution calculator (a scenario, not a valuation)</h5>
+<div class="card"><p class="h5">Raising £450,000 for</p><div class="stack" style="gap:10px">{al}</div></div>
+<div class="card"><p class="h5">Dilution calculator (a scenario, not a valuation)</p>
 <table class="t"><thead><tr><th>Holder</th><th class="n">Before</th><th class="n">After</th></tr></thead><tbody>
 <tr><td>Maya Okafor</td><td class="n">85.00%</td><td class="n">72.25%</td></tr>
 <tr><td>Existing holders</td><td class="n">15.00%</td><td class="n">12.75%</td></tr>
@@ -233,8 +233,8 @@ def s_funding():
 def s_deck():
     sw = "".join(f'<div class="rowx"><span><strong>{a}</strong><br><span class="muted" style="font-size:.76rem">{b}</span></span><span class="sw {c}" role="img" aria-label="{"On" if c else "Off"}"></span></div>'
                  for a, b, c in [("Share link", "Investors with a valid statement", "on"), ("Public to signed-in users", "Hides the ask slide from some viewers", ""), ("Allow downloads", "View only while this is off", "")])
-    return win("founder", "Pitch", "Share link", f'''<div class="g2"><div class="card"><h5>Who can open your deck</h5><div class="rows">{sw}</div></div>
-<div class="card"><h5>Who's looking</h5><table class="t"><thead><tr><th>Viewer</th><th>Opened</th></tr></thead><tbody>
+    return win("founder", "Pitch", "Share link", f'''<div class="g2"><div class="card"><p class="h5">Who can open your deck</p><div class="rows">{sw}</div></div>
+<div class="card"><p class="h5">Who's looking</p><table class="t"><thead><tr><th>Viewer</th><th>Opened</th></tr></thead><tbody>
 <tr><td>Daniel Reyes</td><td>10 Dec, 14:02</td></tr><tr><td>Priya Nair</td><td>9 Dec, 09:40</td></tr><tr><td>Calder Row Angels</td><td>7 Dec, 17:15</td></tr></tbody></table>
 <div class="rowx" style="margin-top:10px"><span class="muted">Deck views</span><strong>14</strong></div></div></div>''', 3)
 
@@ -268,7 +268,7 @@ def s_dealflow():
 
 
 def s_compare():
-    return win("investor", "Compare", "Up to three founders", '''<div class="card"><table class="t"><thead><tr><th></th><th>Tidewell</th><th>Loomstead</th><th>Parcelwise</th></tr></thead><tbody>
+    return win("investor", "Compare", "Up to three founders", '''<div class="card"><table class="t"><thead><tr><th><span class="sr">Fact</span></th><th>Tidewell</th><th>Loomstead</th><th>Parcelwise</th></tr></thead><tbody>
 <tr><td class="muted">Stage</td><td>Revenue</td><td>Revenue</td><td>Pre-revenue</td></tr>
 <tr><td class="muted">Raising</td><td>£450,000</td><td>£300,000</td><td>£250,000</td></tr>
 <tr><td class="muted">Team</td><td>6 people</td><td>4 people</td><td>Just the founder</td></tr>
@@ -280,7 +280,7 @@ def s_compare():
 
 def s_intro():
     return win("founder", "Introductions", "Request from an investor", f'''<div class="card">{who("DR", "Daniel Reyes", "Angel investor · 86% match · Verified", "p")}
-<h5 style="margin-top:14px">He asks to see, before deciding</h5><div class="rows">
+<p class="h5" style="margin-top:14px">He asks to see, before deciding</p><div class="rows">
 <div class="rowx"><span>Problem and solution</span><span class="tag ok">Ready to send</span></div>
 <div class="rowx"><span>Traction summary</span><span class="tag ok">Ready to send</span></div>
 <div class="rowx"><span>Pitch deck</span><span class="tag">Your choice to attach</span></div></div>
@@ -293,7 +293,7 @@ def s_pipeline():
             ("Data room shared", ['<div class="tile">Daniel Reyes<small>Opened 3 files</small></div>', '<div class="tile">Calder Row Angels<small>NDA signed</small></div>']),
             ("Closing", []), ("Invested", [])]
     return win("founder", "Introductions", "Your pipeline", '<div class="board">' + "".join(
-        f'<div class="col"><h5>{n}</h5>{"".join(t)}</div>' for n, t in cols) + '</div><p class="note">Cards move when something happens: a request is accepted, a file is shared, a round opens.</p>', 3)
+        f'<div class="col"><p class="h5">{n}</p>{"".join(t)}</div>' for n, t in cols) + '</div><p class="note">Cards move when something happens: a request is accepted, a file is shared, a round opens.</p>', 3)
 
 
 def s_relationship(side="founder"):
@@ -304,11 +304,11 @@ def s_relationship(side="founder"):
         ("5 Dec", "Financial forecast shared, view only"), ("9 Dec", "Meeting held. Three times offered, one chosen"),
         ("10 Dec", "Customer contracts folder shared after a question about churn")])
     note = "Private note, seen only by you: wants monthly cash figures after investing." if side == "founder" else "Private note, seen only by you: strong retention, ask about the two largest contracts."
-    return win(side, name, sub, f'<div class="tabs">{tabs}</div><div class="g2"><div class="card"><ul class="tl act-list">{tl}</ul></div><div class="stack" style="gap:10px"><div class="card"><h5>Next</h5><strong>Call, 16 Dec at 10:30</strong><p style="font-size:.78rem" class="muted">Video link added by you</p></div><div class="card" style="background:#fffaf0"><h5>My notes</h5><p style="font-size:.8rem">{note}</p></div></div></div>', 3)
+    return win(side, name, sub, f'<div class="tabs">{tabs}</div><div class="g2"><div class="card"><ul class="tl act-list">{tl}</ul></div><div class="stack" style="gap:10px"><div class="card"><p class="h5">Next</p><strong>Call, 16 Dec at 10:30</strong><p style="font-size:.78rem" class="muted">Video link added by you</p></div><div class="card" style="background:#fffaf0"><p class="h5">My notes</p><p style="font-size:.8rem">{note}</p></div></div></div>', 3)
 
 
 def s_meeting():
-    return win("investor", "Meetings", "Tidewell Ltd", '''<div class="card"><h5>Maya offered three times. Pick one.</h5><div class="rows">
+    return win("investor", "Meetings", "Tidewell Ltd", '''<div class="card"><p class="h5">Maya offered three times. Pick one.</p><div class="rows">
 <div class="rowx"><span>Tuesday 15 December, 14:00</span><span class="tag">Choose</span></div>
 <div class="rowx"><span><strong>Wednesday 16 December, 10:30</strong></span><span class="tag ok">Chosen</span></div>
 <div class="rowx"><span>Thursday 17 December, 16:00</span><span class="tag">Choose</span></div></div>
@@ -317,13 +317,13 @@ def s_meeting():
 
 def s_permissions():
     return f'''<div class="win" data-side="founder" id="pd"><div class="win-body"><div class="rail" aria-hidden="true"><b></b><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
-<div class="pane"><div class="pane-top"><h4>Financial forecast 2027.xlsx</h4><span class="crumb">Data room · Financials</span></div>
-<div class="demo"><div class="card demo-set"><div><h5>Sharing with</h5><span class="seg" role="group" aria-label="Investor"><button type="button" data-rcp="daniel" aria-pressed="true">Daniel Reyes</button><button type="button" data-rcp="priya" aria-pressed="false">Priya Nair</button></span></div>
-<div><h5>What they can do</h5><span class="seg" role="group" aria-label="Access"><button type="button" data-access="none" aria-pressed="true">No access</button><button type="button" data-access="view" aria-pressed="false">View only</button><button type="button" data-access="comment" aria-pressed="false">Comment</button><button type="button" data-access="download" aria-pressed="false">Download</button></span></div>
+<div class="pane"><div class="pane-top"><p class="h4">Financial forecast 2027.xlsx</p><span class="crumb">Data room · Financials</span></div>
+<div class="demo"><div class="card demo-set"><div><p class="h5">Sharing with</p><span class="seg" role="group" aria-label="Investor"><button type="button" data-rcp="daniel" aria-pressed="true">Daniel Reyes</button><button type="button" data-rcp="priya" aria-pressed="false">Priya Nair</button></span></div>
+<div><p class="h5">What they can do</p><span class="seg" role="group" aria-label="Access"><button type="button" data-access="none" aria-pressed="true">No access</button><button type="button" data-access="view" aria-pressed="false">View only</button><button type="button" data-access="comment" aria-pressed="false">Comment</button><button type="button" data-access="download" aria-pressed="false">Download</button></span></div>
 <div><div class="demo-row"><div><strong>Needs an NDA</strong><span>Opens only once an NDA is signed by both sides</span></div><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Needs an NDA" data-opt="nda"></button></div>
 <div class="demo-row"><div><strong>Protect with a code</strong><span>Each person gets their own 6-digit code</span></div><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Protect with a code" data-opt="code"></button></div>
 <div class="demo-row"><div><strong>Watermark</strong><span>Viewer's name and the date, on screen and on downloads</span></div><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Watermark" data-opt="wm"></button></div></div></div>
-<div class="card" data-side="investor"><h5>What <span data-who>Daniel Reyes</span> sees</h5><div class="viewer"><div class="rowx"><div class="file"><i></i><strong>Financial forecast 2027.xlsx</strong></div></div>
+<div class="card" data-side="investor"><p class="h5">What <span data-who>Daniel Reyes</span> sees</p><div class="viewer"><div class="rowx"><div class="file"><i></i><strong>Financial forecast 2027.xlsx</strong></div></div>
 <div class="sheet"><b style="width:70%"></b><b style="width:92%"></b><b style="width:55%"></b><b style="width:84%"></b><b style="width:40%"></b><div class="wm"></div></div>
 <div class="acts"><span data-act="view">View</span><span data-act="comment">Comment</span><span data-act="download">Download</span></div><div class="gate"></div><div class="nofile"><strong>Nothing here for <span data-first>Daniel</span> yet.</strong><span>The forecast does not appear in his view of the data room, and he is not told it exists.</span></div></div>
 <p class="note" aria-live="polite" data-summary></p></div></div></div></div></div>'''
@@ -341,46 +341,46 @@ def s_invroom():
     f = "".join(f'<div class="rowx"><div class="file{d}"><i></i><span>{n}</span></div><span>{t}</span></div>' for n, d, t in [
         ("Financials", " dir", '<span class="tag acc">View only</span>'), ("Financial forecast 2027.xlsx", "", '<span class="tag acc">View only</span>'),
         ("Customer contracts", " dir", '<span class="tag warn">Needs NDA</span> <span class="tag ok">Signed</span>'), ("Pitch deck.pdf", "", '<span class="tag acc">Download</span> <span class="tag">Save a copy</span>')])
-    return win("investor", "Tidewell Ltd", "Shared with you", f'<div class="g2"><div class="card"><h5>Made available by the founder</h5><div class="rows">{f}</div></div><div class="card"><h5>Companies House record</h5><div class="rows"><div class="rowx"><span>Incorporated</span><span>12 March 2023</span></div><div class="rowx"><span>Status</span><span class="tag ok">Active</span></div><div class="rowx"><span>Accounts</span><span>Filed to 31 Dec 2025</span></div></div><p class="note"><span class="tag src">Companies House</span> Public record, read only.</p></div></div>', 4)
+    return win("investor", "Tidewell Ltd", "Shared with you", f'<div class="g2"><div class="card"><p class="h5">Made available by the founder</p><div class="rows">{f}</div></div><div class="card"><p class="h5">Companies House record</p><div class="rows"><div class="rowx"><span>Incorporated</span><span>12 March 2023</span></div><div class="rowx"><span>Status</span><span class="tag ok">Active</span></div><div class="rowx"><span>Accounts</span><span>Filed to 31 Dec 2025</span></div></div><p class="note"><span class="tag src">Companies House</span> Public record, read only.</p></div></div>', 4)
 
 
 def s_round():
     rows = "".join(f'<tr><td>{n}</td><td class="n">{a}</td><td class="n"><span class="tag {c}">{s}</span></td></tr>' for n, a, s, c in [
         ("Calder Row Angels", "£200,000", "Accepted", "ok"), ("Priya Nair", "£60,000", "Accepted", "ok"),
         ("Daniel Reyes", "£50,000", "Accepted", "ok"), ("Fennick Ventures", "£150,000", "Your decision", "acc")])
-    return win("founder", "Closing room", "Seed round · Ordinary shares", f'''<div class="g2"><div class="card"><h5>Accepted so far</h5><div class="num">£310,000 <span class="muted" style="font-size:.9rem;font-weight:500">of £450,000</span></div>
+    return win("founder", "Closing room", "Seed round · Ordinary shares", f'''<div class="g2"><div class="card"><p class="h5">Accepted so far</p><div class="num">£310,000 <span class="muted" style="font-size:.9rem;font-weight:500">of £450,000</span></div>
 <div class="meter act-meter" style="margin:10px 0"><i style="width:69%"></i></div><p class="muted" style="font-size:.78rem">You accept each commitment. Accepted commitments can never total more than the raise.</p></div>
-<div class="card"><h5>Each investor's private deal</h5><table class="t"><tbody>{rows}</tbody></table></div></div>''', 5)
+<div class="card"><p class="h5">Each investor's private deal</p><table class="t"><tbody>{rows}</tbody></table></div></div>''', 5)
 
 
 def s_deal():
-    return win("investor", "Your deal with Tidewell Ltd", "Seen only by you and the founder", '''<div class="g2"><div class="card"><h5>Your commitment</h5><div class="num">£50,000</div><div style="margin-top:8px"><span class="tag ok">Accepted by the founder</span></div>
+    return win("investor", "Your deal with Tidewell Ltd", "Seen only by you and the founder", '''<div class="g2"><div class="card"><p class="h5">Your commitment</p><div class="num">£50,000</div><div style="margin-top:8px"><span class="tag ok">Accepted by the founder</span></div>
 <div class="rows" style="margin-top:12px"><div class="rowx"><span class="muted">Instrument</span><span>Ordinary shares</span></div></div></div>
-<div class="card"><h5>Documents</h5><div class="rows"><div class="rowx"><div class="file"><i></i><span>Term sheet</span></div><span class="tag ok">Signed by both</span></div>
+<div class="card"><p class="h5">Documents</p><div class="rows"><div class="rowx"><div class="file"><i></i><span>Term sheet</span></div><span class="tag ok">Signed by both</span></div>
 <div class="rowx"><div class="file"><i></i><span>Subscription agreement</span></div><span class="tag warn">With the founder</span></div>
 </div></div></div>
 <p class="note">Signing happens outside Finpulse. This page keeps the record.</p>''', 5)
 
 
 def s_ir():
-    return win("founder", "Investor relations", "Shareholders and updates", '''<div class="g2"><div class="card"><h5>Shareholders</h5><table class="t"><thead><tr><th>Holder</th><th class="n">Shares</th><th class="n">Certificate</th></tr></thead><tbody>
+    return win("founder", "Investor relations", "Shareholders and updates", '''<div class="g2"><div class="card"><p class="h5">Shareholders</p><table class="t"><thead><tr><th>Holder</th><th class="n">Shares</th><th class="n">Certificate</th></tr></thead><tbody>
 <tr><td>Calder Row Angels</td><td class="n">6,667</td><td class="n"><span class="tag ok">Issued</span></td></tr>
 <tr><td>Priya Nair</td><td class="n">2,000</td><td class="n"><span class="tag ok">Issued</span></td></tr>
 <tr><td>Daniel Reyes</td><td class="n">1,667</td><td class="n"><span class="tag acc">Issue</span></td></tr></tbody></table></div>
-<div class="card"><h5>Requested by your investors</h5><div class="rows"><div class="rowx"><span><strong>Monthly update</strong><br><span class="muted" style="font-size:.76rem">Revenue, cash, runway · due 5 January</span></span><span class="tag acc">Fill in</span></div>
+<div class="card"><p class="h5">Requested by your investors</p><div class="rows"><div class="rowx"><span><strong>Monthly update</strong><br><span class="muted" style="font-size:.76rem">Revenue, cash, runway · due 5 January</span></span><span class="tag acc">Fill in</span></div>
 <div class="rowx"><span><strong>November update</strong><br><span class="muted" style="font-size:.76rem">Sent to all shareholders</span></span><span class="tag ok">Accepted by 2 of 3</span></div></div></div></div>''', 5)
 
 
 def s_review():
-    return win("investor", "Tidewell Ltd", "November update", '''<div class="card"><div class="rowx" style="margin-bottom:10px"><h5 style="margin:0">Figures the founder submitted</h5><span class="tag warn">Not yet reviewed</span></div>
-<div class="g3 locked"><div><h5>Revenue</h5><div class="num">£21,400</div></div><div><h5>Cash</h5><div class="num">£212,000</div></div><div><h5>Runway</h5><div class="num">9 months</div></div></div>
+    return win("investor", "Tidewell Ltd", "November update", '''<div class="card"><div class="rowx" style="margin-bottom:10px"><p class="h5" style="margin:0">Figures the founder submitted</p><span class="tag warn">Not yet reviewed</span></div>
+<div class="g3 locked"><div><p class="h5">Revenue</p><div class="num">£21,400</div></div><div><p class="h5">Cash</p><div class="num">£212,000</div></div><div><p class="h5">Runway</p><div class="num">9 months</div></div></div>
 <div class="rowx" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span class="muted" style="font-size:.78rem">Figures reach your charts only after you accept them.</span><span><span class="tag">Ask a question</span> <span class="tag acc">Accept</span></span></div></div>''', 5)
 
 
 def s_portfolio():
     bars = "".join(f'<i style="height:{h}%"></i>' for h in [30, 30, 52, 52, 70, 70, 88])
-    return win("investor", "Portfolio", "3 companies", f'''<div class="g2"><div class="card"><h5>Amount invested over time</h5><div class="bars act-bars" role="img" aria-label="Bar chart: amount invested rising in three steps to £135,000">{bars}</div><div class="axis"><span>2025</span><span>2026</span></div></div>
-<div class="card"><h5>Companies</h5><div class="rows"><div class="rowx"><span>Tidewell Ltd</span><span class="tag ok">Update accepted</span></div><div class="rowx"><span>Harbour Loop</span><span class="tag warn">Update due</span></div><div class="rowx"><span>Meadowgrid</span><span class="tag">No figure yet</span></div></div></div></div>''', 5)
+    return win("investor", "Portfolio", "3 companies", f'''<div class="g2"><div class="card"><p class="h5">Amount invested over time</p><div class="bars act-bars" role="img" aria-label="Bar chart: amount invested rising in three steps to £135,000">{bars}</div><div class="axis"><span>2025</span><span>2026</span></div></div>
+<div class="card"><p class="h5">Companies</p><div class="rows"><div class="rowx"><span>Tidewell Ltd</span><span class="tag ok">Update accepted</span></div><div class="rowx"><span>Harbour Loop</span><span class="tag warn">Update due</span></div><div class="rowx"><span>Meadowgrid</span><span class="tag">No figure yet</span></div></div></div></div>''', 5)
 
 
 def s_team():

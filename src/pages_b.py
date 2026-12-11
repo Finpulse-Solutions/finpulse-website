@@ -241,7 +241,7 @@ def pricing():
     body = f'''<section class="page-hero" data-side="founder"><div class="wrap"><p class="crumbs">Pricing</p><h1>Choose a workspace that fits where you are today.</h1>
 <p class="lede">Some founders are preparing for a first conversation. Some are running an active round. Others are looking after the investors they already have. Start free and move when the work calls for it.</p>
 <div class="rowx" style="margin-top:26px;justify-content:flex-start;flex-wrap:wrap;gap:16px"><div class="bill" role="group" aria-label="Billing period"><button type="button" data-bill="m" aria-pressed="true">Monthly</button><button type="button" data-bill="y" aria-pressed="false">Annual</button></div><span class="micro">Annual: twelve months for the price of ten.</span></div></div></section>
-<section class="sec-tight"><div class="wrap stack-lg" data-beat="founder">{plans}
+<section class="sec-tight"><div class="wrap stack-lg" data-beat="founder"><h2 class="sr">Founder plans and the investor workspace</h2>{plans}
 <p class="caveat">Some Founder Raise tools are open to every founder for now: the dilution calculator, extra deck templates and fonts, the PowerPoint download, and the names of people who open your share link.</p></div></section>
 <section class="sec-tight band-white" id="compare"><div class="wrap stack-lg"><h2 data-beat="founder">Compare founder plans</h2>
 <div class="cmp-pick seg" role="group" aria-label="Plan to compare"><button type="button" data-cmp="1" aria-pressed="true">Free</button><button type="button" data-cmp="2" aria-pressed="false">Manage</button><button type="button" data-cmp="3" aria-pressed="false">Raise</button></div>
@@ -294,7 +294,7 @@ def about():
 <div class="stack"><p>A pitch deck can start a conversation. It cannot hold the history of that conversation, the documents behind it, the decisions made along the way or the updates that follow.</p>
 <p>Finpulse gives that process a coherent home. Founders prepare before they are ready to be seen and decide what they disclose and when. Investors understand businesses in context and engage on their own terms. When a round closes, the information and the connections that brought people together stay useful.</p>
 <p>We do not make investment decisions for people. We give them the tools to make their own.</p></div></div></section>
-<section class="sec-tight"><div class="wrap"><div class="tiles">
+<section class="sec-tight"><div class="wrap"><h2 class="sr">Purpose, vision and mission</h2><div class="tiles">
 <div class="glass" style="padding:26px"><h3>Our purpose</h3><p class="muted" style="margin-top:8px">Bring greater clarity and human connection to fundraising.</p></div>
 <div class="glass" style="padding:26px"><h3>Our vision</h3><p class="muted" style="margin-top:8px">A more connected, transparent and accessible private investment ecosystem.</p></div>
 <div class="glass" style="padding:26px"><h3>Our mission</h3><p class="muted" style="margin-top:8px">Give founders and investors the tools to work with clarity, confidence and control throughout the investment lifecycle.</p></div></div></div></section>
@@ -421,7 +421,7 @@ def organisations():
     body = f'''<section class="page-hero" data-side="investor"><div class="wrap"><p class="crumbs">For organisations</p><h1>You already know the people. Give the work between them a home.</h1>
 <p class="lede">Accelerators, incubators, angel networks, university programmes and advisers support founders and investors every day. Finpulse offers them the same tools every member has, arranged around the group you run.</p>
 <div class="cta-row" style="margin-top:26px"><a class="btn btn-primary" href="{mail}">Talk to us about your programme</a><a class="btn btn-ghost" href="features.html">Explore the product</a></div></div></section>
-<section class="sec-tight"><div class="wrap"><div class="who-grid">{who}</div></div></section>{out}
+<section class="sec-tight"><div class="wrap"><h2 class="sr">Who it is for</h2><div class="who-grid">{who}</div></div></section>{out}
 <section class="sec-tight"><div class="wrap split split-top"><h2 data-beat="both">What is not here yet.</h2><div class="stack"><p>Finpulse does not have a separate organisation dashboard, bulk onboarding or a white-label version today. Everything on this page uses tools that founders and investors already have.</p>
 <p>If your programme needs something specific, tell us what it is. We would rather hear it than guess.</p><p><a class="textlink" href="{mail}">Email info@finpulse.co.uk</a></p></div></div></section>'''
     return page("organisations.html", "Finpulse for organisations", "How accelerators, incubators, angel networks, university programmes and advisers can use Finpulse communities, invite links, team seats and standard profiles.", body + closing_band(),

@@ -13,7 +13,7 @@ def split(h, paras, screen, side="founder", flip=False, link=None, beat=None, ta
 
 
 def s_glance():
-    rows = "".join(f'<div><h5>{q}</h5><p style="font-size:.84rem">{a}</p></div>' for q, a in [
+    rows = "".join(f'<div><p class="h5">{q}</p><p style="font-size:.84rem">{a}</p></div>' for q, a in [
         ("What problem are you solving, and for whom?", "Facilities managers of large commercial buildings cannot see where water is being wasted until the bill arrives."),
         ("What is your solution?", "Clip-on sensors and a dashboard that show water use by floor each hour, with alerts for leaks."),
         ("What exists today?", "Live and growing: 14 paying buildings across Leeds and Manchester.")])
@@ -24,20 +24,20 @@ def s_messages():
     return win("founder", "Messages", "Daniel Reyes", f'''<div class="g2"><div class="card"><div class="stack" style="gap:10px">
 <div style="background:var(--bg2);padding:9px 12px;border-radius:12px 12px 12px 4px;max-width:88%;font-size:.82rem">Could I see the two largest customer contracts before Wednesday?</div>
 <div style="background:color-mix(in srgb,var(--orange) 16%,#fff);padding:9px 12px;border-radius:12px 12px 4px 12px;max-width:88%;align-self:flex-end;font-size:.82rem">Yes. I've shared the folder, view only.<div class="file dir" style="margin-top:7px"><i></i><span>Customer contracts</span></div></div></div></div>
-<div class="card" style="background:#fffaf0"><h5>My notes on Daniel</h5><p style="font-size:.82rem">Cares most about retention. Mentioned co-investing with his network if the contracts hold up.</p><p class="note">Only you can see this.</p></div></div>''', 3)
+<div class="card" style="background:#fffaf0"><p class="h5">My notes on Daniel</p><p style="font-size:.82rem">Cares most about retention. Mentioned co-investing with his network if the contracts hold up.</p><p class="note">Only you can see this.</p></div></div>''', 3)
 
 
 def s_folders():
     f = "".join(f'<div class="rowx"><div class="file dir"><i></i><span>{n}</span></div><span class="tag {c}">{t}</span></div>' for n, t, c in [
         ("Incorporation", "Not shared", ""), ("Financials", "Shared with 2", "acc"), ("Legal and contracts", "Shared with 1", "acc"),
         ("Cap table", "Not shared", ""), ("Product and IP", "Not shared", ""), ("Investor updates", "Not shared", "")])
-    return win("founder", "Data room", "Tidewell Ltd", f'<div class="g2"><div class="card"><h5>Your folders</h5><div class="rows">{f}</div></div><div class="card"><h5>Companies House record</h5><div class="rows"><div class="rowx"><div class="file"><i></i><span>Certificate of incorporation</span></div><span class="tag src">View</span></div><div class="rowx"><div class="file"><i></i><span>Confirmation statement 2026</span></div><span class="tag src">View</span></div><div class="rowx"><div class="file"><i></i><span>Accounts to 31 Dec 2025</span></div><span class="tag src">View</span></div></div><p class="note">Public record. Refreshed from the register.</p></div></div>', 4)
+    return win("founder", "Data room", "Tidewell Ltd", f'<div class="g2"><div class="card"><p class="h5">Your folders</p><div class="rows">{f}</div></div><div class="card"><p class="h5">Companies House record</p><div class="rows"><div class="rowx"><div class="file"><i></i><span>Certificate of incorporation</span></div><span class="tag src">View</span></div><div class="rowx"><div class="file"><i></i><span>Confirmation statement 2026</span></div><span class="tag src">View</span></div><div class="rowx"><div class="file"><i></i><span>Accounts to 31 Dec 2025</span></div><span class="tag src">View</span></div></div><p class="note">Public record. Refreshed from the register.</p></div></div>', 4)
 
 
 def stage(n, name, h, p, chips, screen, link, side="founder"):
     cs = "".join(f"<li>{c}</li>" for c in chips)
-    return (f'<article class="stage" data-name="{name}" id="j-{side}-{n}"><div><p class="stage-name"><i>{n}</i>{name}</p><h3>{h}</h3><p>{p}</p><ul>{cs}</ul>'
-            f'<p style="margin-top:16px"><a class="textlink" href="{link[1]}">{link[0]}</a></p></div><div>{screen}</div></article>')
+    return (f'<div class="stage" data-name="{name}" id="j-{side}-{n}"><div><p class="stage-name"><i>{n}</i>{name}</p><h3>{h}</h3><p>{p}</p><ul>{cs}</ul>'
+            f'<p style="margin-top:16px"><a class="textlink" href="{link[1]}">{link[0]}</a></p></div><div>{screen}</div></div>')
 
 
 SIG_BEAT = '<svg class="beat" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sigGrad" x1="0" x2="1"><stop offset="0" stop-color="#881bf5"/><stop offset="1" stop-color="#fe822d"/></linearGradient></defs><path pathLength="1" d="M3 22H118L132 6L154 36L168 22H297"/></svg>'
@@ -80,8 +80,8 @@ def home():
 <p class="micro">Free to start for founders. The investor workspace is currently free. <a href="#journey">See how it works</a></p></div>
 <div class="scene" aria-hidden="true"><div class="scene-in"><div class="orb-glow"></div><div class="scene-shadow"></div><div class="orb orb-p"></div><div class="orb orb-o"></div><span class="ripple"></span><span class="ripple r2"></span>
 <svg class="scene-pulse" viewBox="0 0 660 470"><path pathLength="1" d="M308 235H385L405 183L440 285L463 235H503"/><path class="spark" pathLength="1" d="M308 235H385L405 183L440 285L463 235H503"/></svg>
-<div class="float float-b glass" data-side="founder"><h4>Maya's profile strength</h4><div class="rowx"><span class="big">82<span class="muted" style="font-size:.9rem"> / 100</span></span><span class="tag ok">Intro-ready</span></div><div class="rowx" style="margin-top:10px"><span>Visible to investors</span><span class="sw on"></span></div></div>
-<div class="float float-a glass" data-side="investor"><h4>Daniel's deal flow</h4><div class="rowx"><strong>Tidewell Ltd</strong><span class="big" style="font-size:1.2rem">86%</span></div><div style="margin-top:8px"><span class="tag ok">Verified</span> <span class="tag acc">Fits your criteria</span></div></div>
+<div class="float float-b glass" data-side="founder"><p class="h4">Maya's profile strength</p><div class="rowx"><span class="big">82<span class="muted" style="font-size:.9rem"> / 100</span></span><span class="tag ok">Intro-ready</span></div><div class="rowx" style="margin-top:10px"><span>Visible to investors</span><span class="sw on"></span></div></div>
+<div class="float float-a glass" data-side="investor"><p class="h4">Daniel's deal flow</p><div class="rowx"><strong>Tidewell Ltd</strong><span class="big" style="font-size:1.2rem">86%</span></div><div style="margin-top:8px"><span class="tag ok">Verified</span> <span class="tag acc">Fits your criteria</span></div></div>
 </div></div></div></section>'''
 
     promise_items = [
