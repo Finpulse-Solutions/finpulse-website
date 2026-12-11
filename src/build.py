@@ -42,7 +42,8 @@ def for_production(name, html):
     desc = re.search(r'<meta name="description" content="(.*?)">', html).group(1)
     head = (f'<link rel="canonical" href="{SITE}{url(name)}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Finpulse">\n'
             f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{SITE}{url(name)}">\n'
-            f'<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n')
+            f'<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+            f'<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n')
     return html.replace('<link rel="preconnect" href="https://fonts.googleapis.com">', head + '<link rel="preconnect" href="https://fonts.googleapis.com">', 1)
 
 
@@ -63,8 +64,8 @@ def main():
     for f in ASSETS:
         shutil.copy(SRC / f, out / f)
     if not preview:
-        from lib import LOGO
-        (out / "favicon.svg").write_text(LOGO.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', "").replace(' pathLength="1"', ""), encoding="utf-8")
+        for icon in (SRC / "icons").iterdir():   # the tab icon: the brand mark, in the sizes browsers and phones ask for
+            shutil.copy(icon, out / icon.name)
         urls = "".join(f"<url><loc>{SITE}{url(n)}</loc></url>" for n in PAGES)
         (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
