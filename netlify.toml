@@ -1,4 +1,0 @@
-# Netlify serves the already-built site in public/. Nothing is built on Netlify.
-[build]
-  publish = "public"
-  command = ""
