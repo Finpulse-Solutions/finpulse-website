@@ -49,7 +49,7 @@ def s_round_live():
 <div class="num"><span data-acc>£260,000</span> <span class="muted" style="font-size:.9rem;font-weight:500">of <span data-target>£450,000</span></span></div>
 <div class="meter" style="margin:10px 0"><i style="width:58%" data-meter></i></div><p class="muted" style="font-size:.78rem" aria-live="polite" data-msg>Two commitments are waiting for your decision.</p></div>
 <div class="card"><h5>Each investor's private deal</h5><table class="t"><tbody>{rows}</tbody></table></div>
-<ol class="states"><li><strong>Committed</strong>An investor states what they intend to invest. Nothing has moved.</li><li><strong>Accepted</strong>You accept it yourself. Accepted commitments never total more than the raise.</li><li><strong>Money confirmed</strong>You record that the funds have arrived. Finpulse never handles the money.</li><li><strong>Recorded as closed</strong>Possible once the money is confirmed in every accepted deal.</li></ol></div>''', 5, tilt=False)
+<ol class="states"><li><strong>Committed</strong>An investor states what they intend to invest. No money has moved.</li><li><strong>Accepted</strong>The founder accepts it. Accepted commitments never total more than the raise.</li><li><strong>Funds confirmed by the founder</strong>The founder records that the money has arrived. Finpulse does not hold, move or check it.</li><li><strong>Recorded as closed</strong>The founder records the round as closed, once funds are confirmed in every accepted deal.</li></ol></div>''', 5, tilt=False)
 
 
 def s_review_live():

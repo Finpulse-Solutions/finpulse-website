@@ -1,5 +1,5 @@
 from lib import *
-from screens_live import s_report_flow
+from screens_live import s_report_flow, s_board_live
 
 MATCH_CAVEAT = '<p class="caveat">Match percentages reflect alignment with stated criteria, not investment quality, suitability or likelihood of funding.</p>'
 VERIFY_CAVEAT = '<p class="caveat">Verification relates to the specified identity and company checks, not business quality or investment merit.</p>'
@@ -126,7 +126,7 @@ def home():
     f_st = [
         stage(1, "Prepare", "Know what's missing before an investor asks.", "Bring your team, your business story, your figures, your pitch and your funding plans into one structured profile. Your profile strength shows what is done and what is left. At 70 out of 100 you can choose to become visible.", ["Profile strength", "At a glance", "Business blueprint", "Financial hub", "Pitch deck"], s_readiness(), ("Explore investment readiness", "readiness.html")),
         stage(2, "Connect", "Not every investor is relevant to your round.", "See investors set against your raise, with what each one asks to see before an introduction. Request one, accept one, or invite an investor you already know by link.", ["Match to your raise", "Introduction requests", "Invite links"], s_discover(), ("Explore discovery and matching", "discovery.html#founders")),
-        stage(3, "Engage", "Pick up where you left off.", "Each investor has one page holding the messages, meetings, shared documents, your private notes and a timeline of everything that has happened between you.", ["Relationship page", "Messages", "Meetings", "Pipeline board"], s_relationship("founder"), ("Explore engagement and pipeline", "engagement.html")),
+        stage(3, "Engage", "Pick up where you left off.", "Your pipeline shows where every conversation stands, and it moves by itself when an introduction is accepted, a file is shared or a round opens. Behind each card is one page holding the messages, meetings, documents and your private notes.", ["Pipeline board", "Relationship page", "Messages", "Meetings"], s_board_live(), ("Explore engagement and pipeline", "engagement.html")),
         stage(4, "Close", "One round. Individual arrangements.", "Open a round, set its terms and instrument, and accept each investor's commitment yourself. Every investor has a private deal with you that no other investor can see.", ["Rounds", "Commitments", "Term sheets", "Signed documents"], s_round(), ("Explore fundraising and closing", "closing.html#founders")),
         stage(5, "Manage", "The round closes. The responsibility continues.", "Keep shareholder records and certificates, send updates, and answer the reporting requests your investors set, without rebuilding a report for each one.", ["Shareholders", "Investor updates", "Certificates", "Reporting requests"], s_ir(), ("Explore investor relations", "investor-relations.html#founders")),
     ]
@@ -155,7 +155,9 @@ def home():
 <div class="beyond-head"><h2 data-beat="investor">The investment is a milestone. The relationship continues.</h2>
 <div class="stack"><p class="lede">After the round, Maya reports and Daniel reviews. Her figures reach his portfolio only once he has accepted them. Try it as Daniel.</p>
 <p><a class="textlink" href="investor-relations.html">Explore investor relations and portfolio</a></p></div></div>
-{s_report_flow()}</div></section>'''
+{s_report_flow()}
+<div class="twin"><div data-side="founder"><h3>For the founder: the people who hold your shares.</h3><p>Shareholders, their certificates and what each has asked you to report, kept current after every round.</p>{s_ir()}</div>
+<div data-side="investor"><h3>For the investor: the companies you already hold.</h3><p>One view across your holdings, built only from figures you have accepted. Invite a company you backed elsewhere and bring its reporting in.</p>{s_portfolio()}</div></div></div></section>'''
 
     network = "".join(f'<div><dt>{h}</dt><dd>{p}</dd></div>' for h, p in [
         ("Start with the people you already know", "Invite an investor or a founder by link. They join already connected to you, with no introduction request to wait for."),

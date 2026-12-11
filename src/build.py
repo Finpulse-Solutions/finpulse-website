@@ -84,6 +84,11 @@ def main():
         nf = for_production("index", b.notfound())      # a real not-found page, kept out of search results
         nf = re.sub(r'<link rel="canonical"[^>]*>\n<meta property="og:type"[^>]*>\n', '<meta name="robots" content="noindex">\n', nf).replace(f'content="{SITE}/">', f'content="{SITE}/404.html">')
         (out / "404.html").write_text(nf, encoding="utf-8")
+        if test_out:   # staging: keep search engines out, and do not claim the live domain
+            (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+            (out / "CNAME").unlink()
+            for f in out.rglob("*.html"):
+                f.write_text(f.read_text(encoding="utf-8").replace("<head>", '<head><meta name="robots" content="noindex,nofollow">', 1), encoding="utf-8")
     print("built", len(PAGES), "pages into", out.name)
 
 

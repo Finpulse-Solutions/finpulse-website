@@ -205,7 +205,7 @@
       var m = b.getAttribute("data-bill");
       $$("[data-bill]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       $$("[data-m]").forEach(function (el) { el.innerHTML = el.getAttribute(m === "y" ? "data-y" : "data-m"); });
-      $$("[data-plan-link]").forEach(function (a) { a.href = a.href.replace(/billing=\w+/, "billing=" + (m === "y" ? "annual" : "monthly")); });
+      $$("[data-plan-link]").forEach(function (a) { a.href = a.href.replace(/interval%3D\w+/, "interval%3D" + (m === "y" ? "year" : "month")); });
     });
   });
   /* on a phone the comparison shows one plan at a time */

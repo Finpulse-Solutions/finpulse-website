@@ -698,3 +698,6 @@ button.tag{border:0;cursor:pointer;font-family:var(--font)}
 .ledgers.one{grid-template-columns:1fr}.ledgers.one .ledger{padding-right:0}
 @media (max-width:560px){.flow .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.flow .num{font-size:1rem}}
 @media (max-width:700px){table.t td.n:not([data-cell]),table.t th.n{white-space:nowrap;overflow-wrap:normal}table.t td[data-cell]{white-space:normal}.sample-note{border-radius:14px}}
+.twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);align-items:start;margin-top:clamp(8px,2vw,24px)}
+.twin>div{display:flex;flex-direction:column;gap:10px}.twin h3{font-size:1.16rem}.twin p{color:var(--muted);margin-bottom:8px;max-width:52ch}
+@media (max-width:900px){.twin{grid-template-columns:1fr}}

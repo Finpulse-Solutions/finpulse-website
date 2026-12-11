@@ -78,21 +78,21 @@
       var acc = 0, waiting = 0;
       $$("tr[data-amt]", rd).forEach(function (tr) {
         var s = tr.getAttribute("data-state"), cell = $("[data-cell]", tr);
-        if (s === "paid") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag ok">Money confirmed</span>'; }
-        else if (s === "ok") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag acc">Accepted</span> <button type="button" class="tag" data-paid>Confirm money</button>'; }
+        if (s === "paid") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag ok">Funds confirmed by you</span>'; }
+        else if (s === "ok") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag acc">Accepted</span> <button type="button" class="tag" data-paid>Confirm funds received</button>'; }
         else if (s === "no") cell.innerHTML = '<span class="tag">Declined</span>';
         else { waiting++; cell.innerHTML = '<button type="button" class="tag" data-no>Decline</button> <button type="button" class="tag acc" data-yes>Accept</button>'; }
       });
       $("[data-acc]", rd).textContent = gbp(acc); $("[data-target]", rd).textContent = gbp(target);
       $("[data-meter]", rd).style.width = Math.min(100, acc / target * 100) + "%";
-      $("[data-msg]", rd).innerHTML = msg || (waiting ? waiting + (waiting === 1 ? " commitment is" : " commitments are") + " waiting for your decision." : $$('tr[data-state="ok"]', rd).length ? "Nothing is waiting for a decision. Record the round as closed once the money is confirmed in every accepted deal." : "Every accepted commitment has its money confirmed. The round can be recorded as closed.");
+      $("[data-msg]", rd).innerHTML = msg || (waiting ? waiting + (waiting === 1 ? " commitment is" : " commitments are") + " waiting for your decision." : $$('tr[data-state="ok"]', rd).length ? "Nothing is waiting for a decision. Record the round as closed once you have confirmed the funds in every accepted deal." : "You have confirmed the funds for every accepted commitment. You can now record the round as closed.");
     };
     rd.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       var tr = b.closest("tr"), msg = "";
       if (b.hasAttribute("data-raise-to")) { target = +b.getAttribute("data-raise-to"); msg = "Raise increased to " + gbp(target) + ". Connected investors are told. You can now accept the commitment."; }
       else if (b.hasAttribute("data-no")) tr.setAttribute("data-state", "no");
-      else if (b.hasAttribute("data-paid")) { tr.setAttribute("data-state", "paid"); msg = "Recorded: the money for this deal has arrived. Finpulse does not move or hold it."; }
+      else if (b.hasAttribute("data-paid")) { tr.setAttribute("data-state", "paid"); msg = "You have recorded that the money for this deal arrived. Finpulse does not hold, move or check it."; }
       else if (b.hasAttribute("data-yes")) {
         var acc = $$('tr[data-state="ok"],tr[data-state="paid"]', rd).reduce(function (s, x) { return s + +x.getAttribute("data-amt"); }, 0), amt = +tr.getAttribute("data-amt");
         if (acc + amt > target) msg = "Accepting " + gbp(amt) + " would take the round to " + gbp(acc + amt) + ", above your " + gbp(target) + " raise. Decline it, or <button type='button' class='tag acc' data-raise-to='" + (acc + amt) + "'>increase the raise to " + gbp(acc + amt) + "</button>";

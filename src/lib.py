@@ -355,10 +355,10 @@ def s_round():
 
 def s_deal():
     return win("investor", "Your deal with Tidewell Ltd", "Seen only by you and the founder", '''<div class="g2"><div class="card"><h5>Your commitment</h5><div class="num">£50,000</div><div style="margin-top:8px"><span class="tag ok">Accepted by the founder</span></div>
-<div class="rows" style="margin-top:12px"><div class="rowx"><span class="muted">Instrument</span><span>Ordinary shares</span></div><div class="rowx"><span class="muted">Side letter</span><span>Information rights</span></div></div></div>
+<div class="rows" style="margin-top:12px"><div class="rowx"><span class="muted">Instrument</span><span>Ordinary shares</span></div></div></div>
 <div class="card"><h5>Documents</h5><div class="rows"><div class="rowx"><div class="file"><i></i><span>Term sheet</span></div><span class="tag ok">Signed by both</span></div>
 <div class="rowx"><div class="file"><i></i><span>Subscription agreement</span></div><span class="tag warn">With the founder</span></div>
-<div class="rowx"><div class="file"><i></i><span>Side letter</span></div><span class="tag ok">Signed by both</span></div></div></div></div>
+</div></div></div>
 <p class="note">Signing happens outside Finpulse. This page keeps the record.</p>''', 5)
 
 
