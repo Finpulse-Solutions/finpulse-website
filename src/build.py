@@ -73,6 +73,8 @@ def main():
     shutil.copytree(SRC / "fonts", out / "fonts")   # Sora is served from the site itself
     if preview:
         (out / "404.html").write_text(b.notfound(), encoding="utf-8")
+        for f in out.glob("*.html"):   # a review copy is never for search engines
+            f.write_text(f.read_text(encoding="utf-8").replace("<head>", '<head><meta name="robots" content="noindex,nofollow">', 1), encoding="utf-8")
     if not preview:
         for icon in (SRC / "icons").iterdir():   # the tab icon: the brand mark, in the sizes browsers and phones ask for
             shutil.copy(icon, out / icon.name)
