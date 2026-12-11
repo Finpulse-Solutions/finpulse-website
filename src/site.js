@@ -79,7 +79,8 @@
     if (!thread || getComputedStyle(thread).display === "none") return;
     var beats = $$("[data-beat]", main); if (!beats.length) return;
     tH = main.scrollHeight;
-    var left = Math.max(8, (window.innerWidth - Math.min(1200, window.innerWidth - 40)) / 2 - 66);
+    var wrap = main.querySelector(".wrap");
+    var left = Math.max(8, (wrap ? wrap.getBoundingClientRect().left : 40) - 66);
     thread.style.left = left + "px"; thread.setAttribute("height", tH); thread.setAttribute("viewBox", "0 0 60 " + tH);
     var mTop = main.getBoundingClientRect().top + window.scrollY;
     var d = "M30,0", stops = "";
