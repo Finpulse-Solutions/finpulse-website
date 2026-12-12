@@ -73,36 +73,44 @@
 
   /* closing room: accept commitments; they can never total more than the raise */
   demo("#rd", function (rd) {
-    var target = +rd.getAttribute("data-raise");
-    var rUpd = function (msg) {
+    var target = +rd.getAttribute("data-raise"), now = new Date(), two = function (n) { return (n < 10 ? "0" : "") + n; };
+    var today = now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
+    $("[data-day]", rd).max = today; var offered = false;
+    rd.addEventListener("input", function (e) { if (e.target.hasAttribute("data-day")) rUpd(); });
+    var rUpd = function (msg, more) {
       var acc = 0, waiting = 0;
       $$("tr[data-amt]", rd).forEach(function (tr) {
         var s = tr.getAttribute("data-state"), cell = $("[data-cell]", tr);
-        if (s === "paid") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag ok">Funds confirmed by you</span>'; }
+        if (s === "signed") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag ok">Funds confirmed, documents signed</span>'; }
+        else if (s === "paid") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag ok">Funds confirmed by you</span> <button type="button" class="tag" data-signed>Mark documents signed</button>'; }
         else if (s === "ok") { acc += +tr.getAttribute("data-amt"); cell.innerHTML = '<span class="tag acc">Accepted</span> <button type="button" class="tag" data-paid>Confirm funds received</button>'; }
         else if (s === "no") cell.innerHTML = '<span class="tag">Declined</span>';
         else { waiting++; cell.innerHTML = '<button type="button" class="tag" data-no>Decline</button> <button type="button" class="tag acc" data-yes>Accept</button>'; }
       });
-      var closeBtn = $("[data-close]", rd), ready = !waiting && acc > 0 && !$$('tr[data-state="ok"]', rd).length, closed = rd.hasAttribute("data-closed");
-      closeBtn.disabled = !ready || closed; closeBtn.textContent = closed ? "Recorded as closed" : "Record round as closed";
+      var names = function (st) { return $$('tr[data-state="' + st + '"]', rd).map(function (x) { return x.cells[0].textContent; }).join(", "); };
+      var noFunds = names("ok"), noSign = names("paid"), day = $("[data-day]", rd);
+      var closeBtn = $("[data-close]", rd), ready = !waiting && acc > 0 && !noFunds && !noSign, closed = rd.hasAttribute("data-closed");
+      if (ready && !offered) { offered = true; day.value = today; }
+      day.disabled = !ready || closed; closeBtn.disabled = !ready || closed || !day.value || day.value > today; closeBtn.textContent = closed ? "Recorded as closed" : "Record round as closed";
       if (closed) $$("[data-cell] button", rd).forEach(function (x) { x.disabled = true; });
       $("[data-acc]", rd).textContent = gbp(acc); $("[data-target]", rd).textContent = gbp(target);
       $("[data-meter]", rd).style.width = Math.min(100, acc / target * 100) + "%";
-      $("[data-msg]", rd).innerHTML = msg || (waiting ? waiting + (waiting === 1 ? " commitment is" : " commitments are") + " waiting for your decision." : $$('tr[data-state="ok"]', rd).length ? "Nothing is waiting for a decision. Record the round as closed once you have confirmed the funds in every accepted deal." : "You have confirmed the funds for every accepted commitment. You can now record the round as closed.");
+      $("[data-msg]", rd).innerHTML = (msg && !more ? msg : (msg ? msg + " " : "") + (waiting ? waiting + (waiting === 1 ? " commitment is" : " commitments are") + " waiting for your decision." : noFunds ? "Needs the money confirmed in every deal: " + noFunds + "." : noSign ? "Needs the documents signed in every deal: " + noSign + "." : "Funds are confirmed and documents signed in every accepted deal. Check the date the shares were allotted, then record the round as closed."));
     };
     rd.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       var tr = b.closest("tr"), msg = "";
-      if (b.hasAttribute("data-close")) { rd.setAttribute("data-closed", ""); msg = "You have recorded the round as closed. Finpulse keeps the record and updates your shareholder list. It did not allot the shares or move any money."; }
+      if (b.hasAttribute("data-close")) { rd.setAttribute("data-closed", ""); var d = $("[data-day]", rd).value.split("-"); msg = "You have recorded the round as closed, with the shares allotted on " + (+d[2]) + " " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d[1] - 1] + " " + d[0] + ". Finpulse keeps the record and updates your shareholder list. It did not allot the shares or move any money."; }
       else if (b.hasAttribute("data-raise-to")) { target = +b.getAttribute("data-raise-to"); msg = "Raise increased to " + gbp(target) + ". Connected investors are told. You can now accept the commitment."; }
       else if (b.hasAttribute("data-no")) tr.setAttribute("data-state", "no");
+      else if (b.hasAttribute("data-signed")) { tr.setAttribute("data-state", "signed"); msg = "You have marked the documents for this deal as signed. Finpulse does not prepare or check them."; }
       else if (b.hasAttribute("data-paid")) { tr.setAttribute("data-state", "paid"); msg = "You have recorded that the money for this deal arrived. Finpulse does not hold, move or check it."; }
       else if (b.hasAttribute("data-yes")) {
-        var acc = $$('tr[data-state="ok"],tr[data-state="paid"]', rd).reduce(function (s, x) { return s + +x.getAttribute("data-amt"); }, 0), amt = +tr.getAttribute("data-amt");
+        var acc = $$('tr[data-state="ok"],tr[data-state="paid"],tr[data-state="signed"]', rd).reduce(function (s, x) { return s + +x.getAttribute("data-amt"); }, 0), amt = +tr.getAttribute("data-amt");
         if (acc + amt > target) msg = "Accepting " + gbp(amt) + " would take the round to " + gbp(acc + amt) + ", above your " + gbp(target) + " raise. Decline it, or <button type='button' class='tag acc' data-raise-to='" + (acc + amt) + "'>increase the raise to " + gbp(acc + amt) + "</button>";
         else tr.setAttribute("data-state", "ok");
       }
-      rUpd(msg);
+      rUpd(msg, b.hasAttribute("data-paid") || b.hasAttribute("data-signed"));
     });
     rUpd();
   });

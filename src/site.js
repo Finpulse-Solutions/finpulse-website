@@ -219,7 +219,22 @@
   /* ----- phone: long lists fold shut and side-by-side sets become a row to swipe; desktop keeps everything open ----- */
   if (window.innerWidth <= 700) {
     $$("details.fold-m").forEach(function (d) { d.open = false; });
-    $$(".swipe").forEach(function (r) { r.tabIndex = 0; });
+    $$(".swipe").forEach(function (r) {
+      r.tabIndex = 0;
+      var kids = [].slice.call(r.children); if (kids.length < 2) return;
+      var dots = document.createElement("div"); dots.className = "swipe-dots"; dots.setAttribute("aria-hidden", "true");
+      dots.innerHTML = kids.map(function () { return "<i></i>"; }).join("") + "<span></span>";
+      r.parentNode.insertBefore(dots, r.nextSibling);
+      var mark = function () {
+        var at = 0, end = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4;
+        kids.forEach(function (k, i) { if (k.offsetLeft - r.offsetLeft <= r.scrollLeft + r.clientWidth * .3) at = i; });
+        if (end) at = kids.length - 1;
+        [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === at); });
+        dots.lastChild.textContent = (at + 1) + " of " + kids.length;
+      };
+      var tick = 0; r.addEventListener("scroll", function () { if (!tick) tick = requestAnimationFrame(function () { tick = 0; mark(); }); }, { passive: true });
+      mark();
+    });
   }
 
   /* ----- features directory: search by word, filter by side ----- */

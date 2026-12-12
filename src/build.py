@@ -2,6 +2,8 @@
 
     python3 src/build.py            -> ./docs    (the folder GitHub Pages serves at finpulse.co.uk)
     python3 src/build.py --preview  -> ./preview (flat .html files with relative links, for a private preview)
+    python3 src/build.py --out=DIR  -> a staging copy (live layout, search engines kept out, no domain file)
+    python3 src/build.py --dry=DIR  -> the exact live build written to DIR for inspection (allowed while a draft passage remains)
 
 Pages are written in pages_a.py and pages_b.py; layout, navigation and the recreated product screens are in lib.py.
 """
@@ -53,6 +55,8 @@ def for_production(name, html):
 def main():
     preview = "--preview" in sys.argv
     test_out = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--out=")), None)   # a production-style build somewhere else, for testing
+    dry = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--dry=")), None)        # the exact live build, written elsewhere to be inspected; never served
+    test_out = test_out or dry
     out = pathlib.Path(test_out) if test_out else ROOT / ("preview" if preview else "docs")
     built = {name: fn() for name, fn in PAGES.items()}
     drafts = [n for n, h in built.items() if "data-draft" in h]
@@ -86,7 +90,7 @@ def main():
         nf = for_production("index", b.notfound())      # a real not-found page, kept out of search results
         nf = re.sub(r'<link rel="canonical"[^>]*>\n<meta property="og:type"[^>]*>\n', '<meta name="robots" content="noindex">\n', nf).replace(f'content="{SITE}/">', f'content="{SITE}/404.html">')
         (out / "404.html").write_text(nf, encoding="utf-8")
-        if test_out:   # staging: keep search engines out, and do not claim the live domain
+        if test_out and not dry:   # staging: keep search engines out, and do not claim the live domain
             (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
             (out / "CNAME").unlink()
             for f in out.rglob("*.html"):

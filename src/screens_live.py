@@ -44,14 +44,15 @@ def s_board_live():
 
 def s_round_live():
     rows = "".join(f'<tr data-amt="{a}" data-state="{s}"><td>{n}</td><td class="n">£{a:,}</td><td class="n" data-cell></td></tr>' for n, a, s in [
-        ("Calder Row Angels", 200000, "paid"), ("Priya Nair", 60000, "ok"), ("Daniel Reyes", 50000, "ask"), ("Fennick Ventures", 150000, "ask")])
+        ("Calder Row Angels", 200000, "signed"), ("Priya Nair", 60000, "ok"), ("Daniel Reyes", 50000, "ask"), ("Fennick Ventures", 150000, "ask")])
     return win("founder", "Closing room", "Seed round · Ordinary shares", f'''<div class="g2" id="rd" data-raise="450000"><div class="card"><p class="h5">Accepted so far</p>
 <div class="num"><span data-acc>£260,000</span> <span class="muted" style="font-size:.9rem;font-weight:500">of <span data-target>£450,000</span></span></div>
 <div class="meter" style="margin:10px 0"><i style="width:58%" data-meter></i></div><p class="muted" style="font-size:.78rem" aria-live="polite" data-msg>Two commitments are waiting for your decision.</p>
-<button type="button" class="btn btn-primary btn-sm" data-close disabled style="margin-top:12px">Record round as closed</button>
-<p class="muted" style="font-size:.74rem;margin-top:8px">In Finpulse this step also needs the documents signed in every deal and the date the shares were allotted.</p></div>
+<div class="close-step"><label for="rd-day">Date the shares were allotted</label><input type="date" id="rd-day" data-day disabled>
+<button type="button" class="btn btn-primary btn-sm" data-close disabled>Record round as closed</button></div>
+<p class="muted" style="font-size:.74rem;margin-top:8px">This example is an ordinary share round. With an ASA, a convertible loan note or a SAFE no shares are issued at this point: the instrument is recorded for each investor and converts later.</p></div>
 <div class="card"><p class="h5">Each investor's private deal</p><table class="t"><tbody>{rows}</tbody></table></div>
-<ol class="states"><li><strong>Committed</strong>An investor states what they intend to invest. No money has moved.</li><li><strong>Accepted</strong>The founder accepts it. Accepted commitments never total more than the raise.</li><li><strong>Funds confirmed by the founder</strong>The founder records that the money has arrived. Finpulse does not hold, move or check it.</li><li><strong>Recorded as closed</strong>The founder records the round as closed, once funds are confirmed in every accepted deal.</li></ol></div>''', 5, tilt=False)
+<ol class="states"><li><strong>Committed</strong>An investor states what they intend to invest. No money has moved.</li><li><strong>Accepted</strong>The founder accepts it. Accepted commitments never total more than the raise.</li><li><strong>Funds confirmed by the founder</strong>The founder records that the money has arrived. Finpulse does not hold, move or check it.</li><li><strong>Recorded as closed</strong>The founder records the round as closed, once funds are confirmed and documents are marked as signed in every accepted deal, with the date the shares were allotted.</li></ol></div>''', 5, tilt=False)
 
 
 def s_review_live():

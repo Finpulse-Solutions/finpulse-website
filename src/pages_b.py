@@ -436,7 +436,7 @@ def organisations():
         ("University programmes", "Student and spin-out founders arrive connected to the people supporting them, and stay connected after they graduate."),
         ("Professional advisers", "Work inside your client's own workspace, on the areas they open to you, without another set of emailed files.")])
     caps = [
-        ("Keep your network together after the programme ends.", ["A cohort is strongest in its first twelve weeks and quietest a year later. A private community keeps founders, mentors and alumni in one place, with posts, a member list and events.",
+        ("Keep your network together after the programme ends.", ["A private community keeps founders, mentors and alumni in one place, with posts, a member list and events.",
             "An accelerator's cohort community is by invitation only, and the member list stays hidden until an organiser switches it on."], None, "investor"),
         ("Introduce people who are already connected.", ["When you bring a founder and an investor together, an invite link connects them the moment they join. Nobody waits on an introduction request.",
             "Each founder still decides their own visibility and what they share, file by file. Your introduction opens the door. It does not open their data room."], None, "founder"),

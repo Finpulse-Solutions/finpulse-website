@@ -168,7 +168,7 @@ def home():
 <div class="stack" data-beat="both" style="max-width:720px"><h2>Built for the time between rounds.</h2><p class="lede">Most of a company's life is spent between rounds, and most of an investor's time is spent with companies they already hold.</p></div>
 <div class="ledgers">{not_raising()}</div>
 <div class="split split-top network" data-side="founder"><div class="stack"><h3 class="h-lg">You don't have to start from zero.</h3><dl class="deflist">{network}</dl>
-<p><a class="textlink" href="organisations.html">Running a programme or a network? See Finpulse for organisations</a></p></div><div>{s_team()}</div></div>
+<p><a class="textlink" href="organisations.html">Running a programme or a network? See Finpulse for organisations</a></p></div><details class="peek fold-m" open><summary>See how a team shares one workspace</summary>{s_team()}</details></div>
 {VERIFY_CAVEAT}</div></section>'''
 
     plans = "".join(f'<div class="plan glass" data-side="{s}"><span class="for">{f}</span><h3>{n}</h3><div class="price">{p}</div><p class="muted" style="font-size:.92rem">{d}</p></div>' for n, f, p, d, s in [
