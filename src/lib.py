@@ -152,8 +152,8 @@ def cta_pair(primary="both"):
             f'<a class="btn btn-primary" data-side="investor" href="{SIGNUP_I}">Join as an investor</a></div>')
 
 
-def closing_band(h="Before the round. During the round. Beyond the round.",
-                 p="Whether you are building a business or trying to understand one, Finpulse gives you a place to organise the work around the people involved."):
+def closing_band(h="From first introduction to every round after.",
+                 p="Whether you are building a business or backing one, Finpulse gives the relationship between you one place to live."):
     return f'''<section class="sec-tight"><div class="wrap"><div class="band stack-lg" data-beat="both"><h2>{h}</h2><p class="lede">{p}</p>{cta_pair()}
 <p class="micro">Free to start for founders. The investor workspace is currently free.</p>
 <p class="also">Not ready to join? <a href="features.html">Explore the product</a><a href="pricing.html">See pricing</a><a href="organisations.html">Talk about a partnership</a></p></div></div></section>'''
@@ -297,17 +297,6 @@ def s_pipeline():
         f'<div class="col"><p class="h5">{n}</p>{"".join(t)}</div>' for n, t in cols) + '</div><p class="note">Cards move when something happens: a request is accepted, a file is shared, a round opens.</p>', 3)
 
 
-def s_relationship(side="founder"):
-    name, sub, cls = ("Daniel Reyes", "Angel investor · Connected since 2 Dec", "p") if side == "founder" else ("Tidewell Ltd", "Maya Okafor · Connected since 2 Dec", "o")
-    tabs = "".join(f'<span{" class=on" if t == "Timeline" else ""}>{t}</span>' for t in ["Overview", "Messages", "Data room", "Deal", "Notes", "Timeline"])
-    tl = "".join(f'<li><time>{t}</time>{e}</li>' for t, e in [
-        ("2 Dec", "Introduction accepted"), ("3 Dec", "NDA marked signed by both sides"),
-        ("5 Dec", "Financial forecast shared, view only"), ("9 Dec", "Meeting held. Three times offered, one chosen"),
-        ("10 Dec", "Customer contracts folder shared after a question about churn")])
-    note = "Private note, seen only by you: wants monthly cash figures after investing." if side == "founder" else "Private note, seen only by you: strong retention, ask about the two largest contracts."
-    return win(side, name, sub, f'<div class="tabs">{tabs}</div><div class="g2"><div class="card"><ul class="tl act-list">{tl}</ul></div><div class="stack" style="gap:10px"><div class="card"><p class="h5">Next</p><strong>Call, 16 Dec at 10:30</strong><p style="font-size:.78rem" class="muted">Video link added by you</p></div><div class="card" style="background:#fffaf0"><p class="h5">My notes</p><p style="font-size:.8rem">{note}</p></div></div></div>', 3)
-
-
 def s_meeting():
     return win("investor", "Meetings", "Tidewell Ltd", '''<div class="card"><p class="h5">Maya offered three times. Pick one.</p><div class="rows">
 <div class="rowx"><span>Tuesday 15 December, 14:00</span><span class="tag">Choose</span></div>
@@ -365,9 +354,9 @@ def s_deal():
 
 def s_ir():
     return win("founder", "Investor relations", "Shareholders and updates", '''<div class="g2"><div class="card"><p class="h5">Shareholders</p><table class="t"><thead><tr><th>Holder</th><th class="n">Shares</th><th class="n">Certificate</th></tr></thead><tbody>
-<tr><td>Calder Row Angels</td><td class="n">6,667</td><td class="n"><span class="tag ok">Issued</span></td></tr>
+<tr><td>Calder Row Angels</td><td class="n">6,666</td><td class="n"><span class="tag ok">Issued</span></td></tr>
 <tr><td>Priya Nair</td><td class="n">2,000</td><td class="n"><span class="tag ok">Issued</span></td></tr>
-<tr><td>Daniel Reyes</td><td class="n">1,667</td><td class="n"><span class="tag acc">Issue</span></td></tr></tbody></table></div>
+<tr><td>Daniel Reyes</td><td class="n">1,666</td><td class="n"><span class="tag acc">Issue</span></td></tr></tbody></table></div>
 <div class="card"><p class="h5">Requested by your investors</p><div class="rows"><div class="rowx"><span><strong>Monthly update</strong><br><span class="muted" style="font-size:.76rem">Revenue, cash, runway · due 5 January</span></span><span class="tag acc">Fill in</span></div>
 <div class="rowx"><span><strong>November update</strong><br><span class="muted" style="font-size:.76rem">Sent to all shareholders</span></span><span class="tag ok">Accepted by 2 of 3</span></div></div></div></div>''', 5)
 
@@ -380,8 +369,8 @@ def s_review():
 
 def s_portfolio():
     bars = "".join(f'<i style="height:{h}%"></i>' for h in [30, 30, 52, 52, 70, 70, 88])
-    return win("investor", "Portfolio", "3 companies", f'''<div class="g2"><div class="card"><p class="h5">Amount invested over time</p><div class="bars act-bars" role="img" aria-label="Bar chart: amount invested rising in three steps to £135,000">{bars}</div><div class="axis"><span>2025</span><span>2026</span></div></div>
-<div class="card"><p class="h5">Companies</p><div class="rows"><div class="rowx"><span>Tidewell Ltd</span><span class="tag ok">Update accepted</span></div><div class="rowx"><span>Harbour Loop</span><span class="tag warn">Update due</span></div><div class="rowx"><span>Meadowgrid</span><span class="tag">No figure yet</span></div></div></div></div>''', 5)
+    return win("investor", "Portfolio", "Everything you hold", f'''<div class="g2"><div class="card"><p class="h5">Amount invested over time</p><div class="bars act-bars" role="img" aria-label="Bar chart: amount invested rising in steps to £155,000">{bars}</div><div class="axis"><span>2025</span><span>2026</span></div></div>
+<div class="card"><p class="h5">Companies</p><div class="rows"><div class="rowx"><span>Tidewell Ltd</span><span class="tag ok">Through Finpulse</span></div><div class="rowx"><span>Harbour Loop</span><span class="tag warn">No update for 64 days</span></div><div class="rowx"><span>Northlight Foods</span><span class="tag">Added by you</span></div></div></div></div>''', 5)
 
 
 def s_team():

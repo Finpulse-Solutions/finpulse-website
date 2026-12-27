@@ -3,6 +3,8 @@ import re
 from lib import *
 from pages_a import MATCH_CAVEAT, VERIFY_CAVEAT, s_glance, s_messages, s_folders
 from screens_live import s_dilution, s_discover_live, s_board_live, s_round_live, s_review_live
+from screens_rel import (MOMENTS, s_company, s_invite_live, s_visibility_live, s_diligence_live, s_guided_live, s_portfolio_live,
+                         s_community_live, s_journey)
 
 
 DIRECTORY = {}   # page -> (name, [(section id, label, side)]), filled by product() and read by features()
@@ -69,6 +71,11 @@ def readiness():
              p=["Upload the deck you already have, or build a branded deck and a one-pager from your profile, with your logo and colours. Present it in the browser or download it as a PDF or PowerPoint file.",
                 "The share link is private by default. You hold the switches for public viewing and for downloads, and you can see who has opened it and when."],
              plan="An open is a record that someone looked. It is not a sign of intent to invest.", screen=s_deck()),
+        dict(id="public-profile", nav="What investors see", wide=True, sit="You want investors to understand the business before they ask for a call, without handing over everything you have.", h="Decide what an investor can read before you have even spoken.",
+             p=["Each part of your profile has one setting: Public, After introduction or Private. Public items can be read by investors with a valid investor statement before any introduction. After introduction opens by itself the moment you accept one.",
+                "Your data room is always private and is shared folder by folder. Change the settings below and watch an investor's view of Tidewell change."],
+             pts=["You can also tick headline figures from your Financial hub to show, each labelled with its month and as founder-entered.", "A public deck reads in the page. It cannot be downloaded before an introduction."],
+             plan="Raise details are shown only to investors with a valid investor statement who have accepted the risk warning.", screen=s_visibility_live()),
         dict(id="company", nav="Company dates", sit="You are preparing a round while a confirmation statement quietly comes due.", h="Fundraising doesn't put company obligations on hold.",
              p=["The compliance calendar shows your company's real accounts and confirmation statement dates from Companies House, with reminders as they approach."],
              plan="The calendar is a reminder. Finpulse does not file anything for you.", screen=s_calendar()),
@@ -96,12 +103,12 @@ def discovery():
                 "Each fact carries its source. You can see what comes from Companies House, what an identity check has confirmed and what the founder has entered. A field left empty is shown as not entered, not as a zero."], screen=s_compare()),
         dict(id="introductions", nav="Introductions", sit="A cold message lands without context, and the person receiving it has no easy way to say what they would need to see first.", h="An introduction should be a decision for both sides.",
              p=["Either side can request an introduction, and either side can accept or decline. Investors set in advance the information they want up front, so a request arrives with it attached.",
-                "A decline comes with a reason. Both people must be verified before they can connect. If you already know each other, an invite link connects you directly."], screen=s_intro()),
+                "A decline comes with a reason. Both people must be verified before they can connect. If you already know each other, an invitation connects you directly, with no request to wait for."], screen=s_intro()),
     ]
     faqs = [("Is a higher match a recommendation?", "No. The percentage compares criteria that users have entered. It does not assess the quality of a business or the suitability of an investment."),
             ("Can a founder stay out of deal flow?", "Yes. A founder appears only after switching on Visible to investors, and can switch it off again."),
             ("Can investors outside the UK join?", "Yes. Finpulse is built for UK businesses and is open to investors worldwide, subject to the investor statement and identity check. Investors are responsible for complying with the laws of their own country."),
-            ("What does an investor see before an introduction?", "The founder's profile card and the information the founder has made available at that stage. Raise details are shown only to investors with a valid investor statement. The data room stays closed until the founder shares it.")]
+            ("What does an investor see before an introduction?", "Whatever the founder has set to Public: by default the overview, the pitch deck, the one-pager, the raise and the team. Raise details are shown only to investors with a valid investor statement. The data room is always private until the founder shares a folder or a file.")]
     return product("discovery.html", "Discovery and matching", "Discovery and matching", "Explore alignment with stated investment criteria, compare profiles and choose whether to request or accept introductions.",
                    "The first conversation should start with an understanding of fit.", "A founder's round has its own context. An investor's criteria reflect a particular way of investing. Finpulse makes both part of discovery, so each side can decide which conversations are worth having.",
                    "investor", caps, faqs, [R["ready"], R["eng"], R["room"]], BOTH_CTA, caveats=MATCH_CAVEAT + VERIFY_CAVEAT)
@@ -109,9 +116,9 @@ def discovery():
 
 def engagement():
     caps = [
-        dict(id="relationship", nav="Relationship page", side="investor", sit="Before every call you rebuild the story so far from old emails, a notes app and three attachments.", h="Pick up where you left off.",
-             p=["Once you are connected, each relationship has its own page: an overview, messages, the data room, the deal, your notes and a timeline of everything that has happened.",
-                "Founders have one for each investor. Investors have one for each company. Each side sees its own version."], screen=s_relationship("investor")),
+        dict(id="relationship", nav="One page per relationship", side="investor", sit="Before every call you rebuild the story so far from old emails, a notes app and three attachments.", h="Pick up where you left off.",
+             p=["Each relationship has one page, and it grows as the relationship does. For an investor it starts as the company's profile. Messages, meetings, files and notes appear once you connect, the deal while a round is open, and the holding once you have invested.",
+                "Founders have one for each investor. Investors have one for each company. Each side sees its own version, and the page opens on what matters now."], screen=s_company()),
         dict(id="pipeline", nav="Pipeline", sit="Your tracker spreadsheet was accurate on the day you made it.", h="Know where every conversation stands.",
              p=["The board shows every conversation by stage. Cards move by themselves when something happens: an introduction is accepted, a data room is shared, a round opens, an investment is recorded.",
                 "Investors get their own columns for reviewing and conversation, and can move cards between them."], screen=s_board_live(), wide=True),
@@ -121,14 +128,19 @@ def engagement():
         dict(id="meetings", nav="Meetings", side="investor", sit="Four emails to find a time, and the meeting still is not in the calendar.", h="Spend the conversation on the business, not on finding a time.",
              p=["Offer several dates and times. The other person picks one, and you add your own video link."],
              plan="Finpulse arranges the meeting. The call itself happens on the video service you already use.", screen=s_meeting()),
-        dict(id="network", nav="Invites and team", sit="You already have two investors and a finance lead. None of them should have to be introduced to you.", h="Start with the people you already know.",
-             p=["Send an invite link to a founder or investor you know and they join already connected to you. Give co-founders, colleagues and advisers a seat, and choose the areas each one can open.",
-                "Founder and investor communities, including spaces run by accelerators and angel networks, give existing networks a place to meet."], screen=s_team()),
+        dict(id="network", nav="Invitations", wide=True, sit="You already have two investors and a handful of shareholders. None of them should have to be introduced to you.", h="Start with the people you already know.",
+             p=["Enter a name and an email and Finpulse sends a personal invitation with your note. The person lands on a page that says who invited them, joins, and is connected to you straight away. Someone already on Finpulse accepts in one tap.",
+                "A founder can paste or upload a list of existing shareholders and invite them all at once. Each one confirms the holding you listed. Try it below: send the invitations, then join as Sam."],
+             pts=["Invitations are offered on the dashboard, in Portfolio, in Investor relations and in the main menu.", "One reminder goes on day 7, and you can send an invitation again in one tap."],
+             plan="An invited pair can message, share files and meet with each other straight away. The identity check is still needed before any money step, before reaching anyone else and for the Verified badge.", screen=s_invite_live()),
+        dict(id="team", nav="Team and communities", sit="Your finance lead needs the Financial hub. Your adviser needs the data room. Neither needs your password.", h="Bring your team in, and build on the networks you belong to.",
+             p=["Give co-founders, colleagues and advisers a seat, and choose the areas each one can open.",
+                "Communities are spaces run by accelerators, angel networks, sector groups and university programmes, with events, office hours and resources. Founders and investors keep separate spaces."], screen=s_team()),
     ]
     faqs = [("Does Finpulse host video calls?", "No. You propose times in Finpulse and add a link from the video service you already use."),
             ("Can the other side see my notes?", "No. Notes are private to you and the people on your own team who have access to that area."),
             ("What moves a card on the board?", "Real events: a request sent or accepted, a data room shared, a round opened, an investment recorded. Investors can also move cards between their own review columns."),
-            ("Do invited contacts skip the checks?", "No. An invite removes the introduction request. Identity checks and investor statements still apply.")]
+            ("Do invited contacts skip the checks?", "No. An invited pair can message, share files and meet with each other straight away. The identity check is still needed before any money step, before reaching anyone else and for the Verified badge, and investor statements still apply.")]
     return product("engagement.html", "Engagement and pipeline", "Engagement and pipeline", "Keep conversations, meeting proposals, relevant documents and progress with the people they belong to.",
                    "Every conversation has a history worth keeping.", "An introduction is where a conversation starts. What follows is weeks of questions, documents and meetings. Finpulse keeps all of it with the person it belongs to.",
                    "founder", caps, faqs, [R["disc"], R["room"], R["close"]], BOTH_CTA)
@@ -138,7 +150,7 @@ def dataroom():
     caps = [
         dict(id="prepare", nav="Prepare privately", sit="Your documents are spread across a laptop, a shared drive and an accountant's inbox, and you are not sure what an investor will ask for.", h="Prepare the documents before you need to disclose them.",
              p=["Start with a folder structure suited to your company type and stage, then add folders of your own. Your public Companies House record sits alongside, read from the register.",
-                "Nothing is shared by default. A data room is useful as an organised home for company documents even before a single investor is connected."], screen=s_folders()),
+                "Nothing is shared by default. Any file is saved under its own name with no questions asked, and suggested documents sit beside your files as a guide, never as a list of what is missing."], screen=s_folders()),
         dict(id="access", nav="Granular access", wide=True, sit="A single link to a whole folder gives every investor the same view, whether they are at first conversation or final terms.", h="Not every investor needs to see everything.",
              p=["Decide access investor by investor, down to a single folder or file. For each item choose view only, comment or download. Ask for an NDA first, protect it with a personal 6-digit code, or add a watermark with the viewer's name.",
                 "Change the settings below and see what each investor would get."],
@@ -146,6 +158,10 @@ def dataroom():
         dict(id="records", nav="Viewing records", sit="You shared the forecast last week. Has anyone read it, or should you stop waiting?", h="Know what has been opened, not only what has been sent.",
              p=["Viewing records show who opened which file and when, page by page where the file allows it. Follow up with context."],
              plan="Viewing records are part of Founder Raise. A view is not a sign of intent to invest.", screen=s_records()),
+        dict(id="diligence", nav="Due diligence requests", wide=True, sit="Every investor asks for the same documents in a slightly different way, and the founder answers each of them from scratch.", h="Ask once. Answer once.",
+             p=["An investor keeps one private list of the documents they usually need for due diligence, each with what they need and why, and a template where it helps. A founder sees it only after connecting, as a checklist at the top of that investor's data room.",
+                "The founder answers each item by sharing a file, uploading one or marking it not applicable. Both sides read the same count. Try it as Maya below."],
+             plan="The count shows only once you are connected. Before an introduction an investor sees nothing of the data room, not even how many files it holds.", screen=s_diligence_live()),
         dict(id="investors", nav="For investors", side="investor", sit="Documents for one company arrive across four emails and a download link that has since expired.", h="One place for everything a founder has made available.",
              p=["Open exactly what has been shared with you, exchange documents in both directions and keep an NDA record for the pair. Where a file is downloadable you can save a copy into your own documents, filed under that company, so your record survives if the original changes."], screen=s_invroom()),
     ]
@@ -162,20 +178,25 @@ def closing():
     caps = [
         dict(id="founders", nav="For founders", sit="Six investors, three instruments, and a spreadsheet tab called 'commitments v4' that only you can read.", h="One round. Individual arrangements.",
              p=["Open a round with its target, terms and instrument: ordinary or preference shares, an advance subscription agreement, a convertible loan note, a SAFE or another instrument you describe.",
-                "Each investor has a private deal with you, holding their commitment, term sheet and signed documents. You accept each commitment yourself. Accepted commitments can never total more than the raise, so a round is never oversubscribed by accident. Try accepting the two waiting commitments below."],
-             pts=["Upload your own term sheets and exchange them for signature.", "Record the round as closed once money is confirmed and shares are allotted."],
+                "Each investor has a private deal with you, holding their commitment and documents. You accept each commitment yourself. Accepted commitments can never total more than the raise, so a round is never oversubscribed by accident. Try it below: accept the waiting commitments, confirm the funds, then record the round as closed."],
+             pts=["Suggested closing documents are a guide, never a requirement. Add your own, and see where each one stands with each investor.", "Money and signing can happen in either order. Only unconfirmed money holds back the record.", "Existing shareholders hear first about a new round and can record their interest in one step."],
              plan="Commitments, closing documents and recording the round are in every plan. The closing overview, with its checklist and one document sent to everyone, is part of Founder Raise.", screen=s_round_live(), wide=True),
+        dict(id="first-round", nav="Your first round", wide=True, sit="You have never raised before, and the form in front of you assumes you already know what a pre-money valuation is.", h="A first round, one question at a time.",
+             p=["A founder who has never had a round is asked five things, one at a time, each with a line of plain English: what investors will receive, how much, the valuation, SEIS or EIS advance assurance and the closing date.",
+                "Answer in any order, skip what you do not know yet and change anything later. Your draft round holds only what you typed. Try it as Maya."],
+             plan="The explanations are general information, not advice. Finpulse never suggests an amount, a valuation or an instrument.", screen=s_guided_live()),
         dict(id="investors", nav="For investors", side="investor", sit="You agreed terms by email in March. In November you need the signed version and cannot find which thread it is in.", h="Your terms. Your documents. Your record.",
              p=["Your deal shows your commitment, the instrument, your documents and what is still waiting on whom. Only you and the founder can open it. You never see another investor's terms and they never see yours."], screen=s_deal()),
         dict(id="limits", nav="What Finpulse does not do", sit="A closing involves solicitors, bank transfers and filings. It helps to be clear about which part a tool is doing.", h="Finpulse keeps the record. The deal happens between you.",
              p=["Finpulse does not draft your documents, sign them, hold or move investment money, issue shares or file anything at Companies House. It does not advise on terms or negotiate for either side.",
-                "What it gives you is one accurate record of what was offered, accepted and signed, kept separately for each investor, which carries straight into investor relations when the round closes."]),
+                "What it gives you is one accurate record of what was committed, accepted and confirmed, kept separately for each investor, which carries straight into investor relations when the round closes."]),
     ]
     faqs = [("Can other investors see my terms?", "No. Each deal is open only to the founder and that investor, and to the people on their own teams with access to it."),
             ("Does Finpulse provide e-signature?", "No. Documents are signed outside Finpulse and the signed copy is uploaded and stored."),
+            ("Are closing documents required before a round can be recorded?", "No. The suggested documents are a guide. Recording the round as closed waits only for the money to be confirmed in every accepted deal."),
             ("Can a founder without a registered company close a round?", "A founder can prepare and hold conversations before incorporating. Shares can only be issued by a company, so speak to your adviser about incorporating before you close."),
             ("Does Finpulse take a percentage of the round?", "No. Finpulse charges software subscriptions. No fee depends on an introduction, an investment or the amount raised.")]
-    return product("closing.html", "Fundraising and closing", "Fundraising and closing", "Organise round information, individual commitments and signed documentation, with a separate record for each investor.",
+    return product("closing.html", "Fundraising and closing", "Fundraising and closing", "Organise round information, individual commitments and closing documents, with a separate record for each investor.",
                    "One round. Individual arrangements.", "As discussions turn into commitments, different investors end up with different arrangements. Finpulse keeps the round and each individual record in order, with every party's information kept apart.",
                    "founder", caps, faqs, [R["room"], R["ir"], R["eng"]], BOTH_CTA)
 
@@ -185,21 +206,28 @@ def ir():
         dict(id="founders", nav="For founders", sit="The round closed in spring. By autumn, three investors have each asked for different numbers in different formats.", h="The round closes. The responsibility continues.",
              p=["Investor relations holds your shareholders, their certificates and the documents that belong to each of them. The cap table is kept up to date after each round you record.",
                 "Send a regular update from your figures, or upload the report you already write. Different investors can receive different updates."],
-             pts=["Issue share certificates and keep shareholder documents together.", "Export the cap table and shareholder records as CSV.", "Track convertible instruments through to conversion."],
+             pts=["Review your updated cap table once after each round, then issue every share certificate in one step.", "Share documents privately with all shareholders or chosen ones, and see who has opened them.", "A reminder to file an SH01 at Companies House after an allotment, with a link to the form.", "Track convertible instruments through to conversion."],
              plan="Investor relations tools are part of Founder Manage and Founder Raise. Finpulse's record is not your statutory register of members.", screen=s_ir()),
         dict(id="reporting", nav="Reporting", side="investor", sit="You asked for monthly cash figures. Some months they arrive, some months they do not, and never in the same layout.", h="Agree what progress looks like, then keep it in view.",
              p=["An investor sets what they want reported and how often, for one company or as a default for all. The founder sees it as a short form to fill in, with reminders, and can propose a different frequency.",
                 "Submitted figures reach the investor's charts only after the investor has reviewed and accepted them. Until then they are shown faded and marked not yet reviewed, and either side can ask a question. Try it: accept the November update and watch it reach the chart."], screen=s_review_live(), wide=True),
-        dict(id="portfolio", nav="Portfolio", side="investor", sit="Your portfolio lives in a spreadsheet that is accurate as of the last time you had a free evening.", h="Stay connected to the businesses you've backed.",
-             p=["Portfolio brings your companies together with charts across them and a performance view for each one. Your copies of everything shared or signed are filed by company.",
-                "You do not need to find a new investment here to benefit. Invite the founders you already back and bring their reporting into one place."],
-             plan="Charts show figures that founders have submitted and you have accepted. They are not independent valuations or live returns.", screen=s_portfolio()),
+        dict(id="portfolio", nav="Complete portfolio", side="investor", wide=True, sit="Your portfolio lives in a spreadsheet that is accurate as of the last time you had a free evening.", h="Everything you hold, in one portfolio.",
+             p=["Companies you backed through Finpulse are kept current by the founder's records. Add the holdings you made elsewhere beside them: they stay private to you, and count at what you say you invested.",
+                "Early warnings come from real signals only, each with its source and date: no update for a while, a short runway the company itself reported, or overdue filings at Companies House. The SEIS and EIS estimate asks no questions and shows its working. Try the filter, add a holding and dismiss a warning."],
+             pts=["Invite the founder of a holding you added. When they record it, their record replaces yours, so nothing counts twice.", "Download your holdings as CSV or PDF, and each tax year as a pack for your accountant.", "One short email each Monday: what needs you, then what changed."],
+             plan="A warning is a fact, never a rating of a company. Values are based on the latest round price, not a current valuation. The estimate is information only, not tax advice.", screen=s_portfolio_live()),
+        dict(id="raise-again", nav="Raise again", side="founder", sit="The last round took four months. Most of that was rebuilding things you had already built once.", h="When the next round comes, nobody starts again.",
+             p=["Your journey lists how the company has grown inside Finpulse: when you joined, each change of stage and each round, in one dated list. Raise again opens a new draft round with your profile, data room, team, figures, connections and cap table already in place.",
+                "Your shareholders are told first. Each sees their share of the new round, for information only, and can record their interest in one step. You confirm or decline it, and nothing is binding on either side."],
+             plan="The words are Record your interest, never Invest. Nothing is binding until the closing documents are signed outside Finpulse.", screen=s_journey()),
     ]
     faqs = [("Can I use Finpulse if I am not raising?", "Yes. A founder with existing shareholders can use Finpulse only for investor relations, on Founder Manage."),
-            ("Can I bring shareholders who are not on Finpulse yet?", "Yes. Invite them by link. They join already connected to you."),
+            ("Can I bring shareholders who are not on Finpulse yet?", "Yes. Paste or upload your list and Finpulse sends each of them a personal invitation. They join already connected to you and confirm the holding you listed."),
+            ("Can other people see the holdings I add myself?", "No. A holding you add is private to you. Founders and other investors never see it."),
+            ("Is the SEIS and EIS figure tax advice?", "No. It is an estimate based on the investments recorded in Finpulse, shown with its working. Check it with your accountant."),
             ("Are portfolio figures live?", "No. They are the figures a founder submitted for a period and the investor accepted."),
             ("Can I send my own report?", "Yes. Upload your own document as an update. It is stored once and filed for each investor who received it.")]
-    return product("investor-relations.html", "Investor relations and portfolio", "Investor relations and portfolio", "Keep shareholder records, send business updates, set reporting requirements and review company performance beyond the investment round.",
+    return product("investor-relations.html", "Investor relations and portfolio", "Investor relations and portfolio", "Keep shareholder records, send business updates, review company performance, hold a complete portfolio and raise again without starting over.",
                    "The investment is a milestone. The relationship continues.", "When investors become shareholders, their questions change. They want to know what the business has achieved and what happens next. Finpulse gives founders a practical way to keep them informed and gives investors one view across the companies they hold.",
                    "investor", caps, faqs, [R["close"], R["ready"], R["room"]], BOTH_CTA)
 
@@ -209,13 +237,13 @@ def pricing():
         return f'<div class="price" data-m="{m}" data-y="{y}">{m}</div>'
     plans = f'''<div class="plans" id="founder-plans">
 <div class="plan glass" data-side="founder"><span class="for">Getting ready</span><h3>Founder Free</h3><div class="price">£0</div><p class="muted small">No card needed to start.</p>
-<ul><li>Profile, At a glance and Business blueprint</li><li>Built or uploaded pitch deck, one-pager and share link</li><li>Financial hub figures, charts and measures</li><li>Purpose of funds and a light cap table</li><li>Data room with 1 GB, sharing, NDAs and codes</li><li>5 introduction requests a month</li><li>Messages, meetings and your pipeline</li><li>Commitments and closing records</li></ul><a class="btn btn-ghost" href="{SIGNUP_F}">Start free</a></div>
+<ul><li>Profile, At a glance and Business blueprint</li><li>Built or uploaded pitch deck, one-pager and share link</li><li>Financial hub figures, charts and measures</li><li>Purpose of funds and a light cap table</li><li>Data room with 1 GB, sharing, NDAs and codes</li><li>5 introduction requests a month</li><li>Messages, meetings and your pipeline</li><li>Commitments and closing records</li></ul><p class="moment">For the moments <b>Meet</b> and <b>Get to know each other</b></p><a class="btn btn-ghost" href="{SIGNUP_F}">Start free</a></div>
 <div class="plan glass" data-side="founder"><span class="for">After the round</span><h3>Founder Manage</h3>{price("£89.99 <small>a month + VAT</small>", "£899.90 <small>a year + VAT</small>")}<p class="muted small">14-day free trial. For looking after shareholders.</p>
-<ul><li>Everything in Founder Free</li><li>Cap table kept up to date after each round</li><li>Investor updates, by form or uploaded report</li><li>Share certificates and shareholder documents</li><li>Exports of the cap table and shareholder records</li><li>20 introduction requests a month</li><li>10 GB of data room storage</li></ul><a class="btn btn-primary" data-plan-link href="{SIGNUP_F}?next=%2Fsettings%2Fplan%3Fchoose%3Dfounder-manage%26interval%3Dmonth">Try Manage free for 14 days</a></div>
+<ul><li>Everything in Founder Free</li><li>Cap table kept up to date after each round</li><li>Investor updates, by form or uploaded report</li><li>Share certificates and shareholder documents</li><li>Exports of the cap table and shareholder records</li><li>20 introduction requests a month</li><li>10 GB of data room storage</li></ul><p class="moment">For the moments <b>Stay close</b> and <b>Raise again</b></p><a class="btn btn-primary" data-plan-link href="{SIGNUP_F}?next=%2Fsettings%2Fplan%3Fchoose%3Dfounder-manage%26interval%3Dmonth">Try Manage free for 14 days</a></div>
 <div class="plan glass feat" data-side="founder"><span class="for">Actively raising</span><h3>Founder Raise</h3>{price("£129.99 <small>a month + VAT</small>", "£1,299.90 <small>a year + VAT</small>")}<p class="muted small">14-day free trial. Includes everything in Manage.</p>
-<ul><li>Unlimited introduction requests, within fair use</li><li>20 GB of data room storage</li><li>Forecasts and scenarios: bear, base and bull</li><li>Downloadable Financial hub reports</li><li>Several data rooms, end dates and watermarks</li><li>Who opened what, page by page</li><li>Decline-reason insights and who viewed your profile</li><li>Closing overview with a checklist</li></ul><a class="btn btn-primary" data-plan-link href="{SIGNUP_F}?next=%2Fsettings%2Fplan%3Fchoose%3Dfounder-raise%26interval%3Dmonth">Try Raise free for 14 days</a></div>
+<ul><li>Unlimited introduction requests, within fair use</li><li>20 GB of data room storage</li><li>Forecasts and scenarios: bear, base and bull</li><li>Downloadable Financial hub reports</li><li>Several data rooms, end dates and watermarks</li><li>Who opened what, page by page</li><li>Decline-reason insights and who viewed your profile</li><li>Closing overview with a checklist</li></ul><p class="moment">For the moment <b>Agree the deal</b></p><a class="btn btn-primary" data-plan-link href="{SIGNUP_F}?next=%2Fsettings%2Fplan%3Fchoose%3Dfounder-raise%26interval%3Dmonth">Try Raise free for 14 days</a></div>
 <div class="plan glass" data-side="investor" id="investors"><span class="for">Every investor</span><h3>Investor workspace</h3><div class="price">Free <small>currently</small></div><p class="muted small">Open to investors worldwide.</p>
-<ul><li>Deal flow against your criteria, with every filter</li><li>Compare up to three founders</li><li>Pipeline, messages and meetings</li><li>Documents shared with you, filed by company</li><li>Your private deal records</li><li>Reporting requirements and portfolio charts</li></ul><a class="btn btn-primary" href="{SIGNUP_I}">Join as an investor</a></div></div>'''
+<ul><li>Deal flow against your criteria, with every filter</li><li>Compare up to three founders</li><li>Pipeline, messages and meetings</li><li>Documents shared with you, filed by company</li><li>Your private deal records</li><li>Reporting requirements and portfolio charts</li><li>A complete portfolio, with holdings made elsewhere</li><li>Early warnings and the SEIS and EIS estimate</li></ul><p class="moment">For <b>every moment</b></p><a class="btn btn-primary" href="{SIGNUP_I}">Join as an investor</a></div></div>'''
     Y, N = '<span class="yes" role="img" aria-label="Included"></span>', '<span class="no" role="img" aria-label="Not included">–</span>'
     rows = [("Prepare", None), ("Profile, At a glance, Business blueprint and one-pager", (Y, Y, Y)), ("Pitch deck, built or uploaded, with a share link", (Y, Y, Y)),
             ("Purpose of funds and a light cap table", (Y, Y, Y)), ("Financial hub figures, charts and measures", (Y, Y, Y)),
@@ -239,7 +267,7 @@ def pricing():
         ("What happens to my files if I downgrade?", "If you are over the lower plan's storage limit you cannot upload more, and you have 30 days to bring your storage under the limit. Files stay viewable and downloadable during that time."),
         ("Does Finpulse charge a success fee?", "No. Finpulse charges software subscriptions only. No fee depends on an introduction, an investment or the amount raised, and ranking or placement is never sold.")])
     body = f'''<section class="page-hero" data-side="founder"><div class="wrap"><p class="crumbs">Pricing</p><h1>Choose a workspace that fits where you are today.</h1>
-<p class="lede">Some founders are preparing for a first conversation. Some are running an active round. Others are looking after the investors they already have. Start free and move when the work calls for it.</p>
+<p class="lede">Some founders are preparing to meet investors. Some are agreeing a round. Others are looking after the shareholders they already have. Each plan fits a moment in the relationship, so start free and move when the work calls for it.</p>
 <div class="rowx" style="margin-top:26px;justify-content:flex-start;flex-wrap:wrap;gap:16px"><div class="bill" role="group" aria-label="Billing period"><button type="button" data-bill="m" aria-pressed="true">Monthly</button><button type="button" data-bill="y" aria-pressed="false">Annual</button></div><span class="micro">Annual: twelve months for the price of ten.</span></div></div></section>
 <section class="sec-tight"><div class="wrap stack-lg" data-beat="founder"><h2 class="sr">Founder plans and the investor workspace</h2>{plans}
 <p class="caveat">Some Founder Raise tools are open to every founder for now: the dilution calculator, extra deck templates and fonts, the PowerPoint download, and the names of people who open your share link.</p></div></section>
@@ -314,10 +342,11 @@ def about():
 
 FAQS = [
     ("The basics", [
-        ("What is Finpulse?", "A fundraising and investor relations workspace for UK businesses and investors worldwide. It brings preparation, discovery, conversations, individual deal records and ongoing reporting into one product."),
+        ("What is Finpulse?", "Finpulse simplifies the whole relationship between founders and investors, from first introduction to every round after. It is a fundraising and investor relations workspace for UK businesses and investors worldwide."),
         ("Is it a crowdfunding site or a marketplace?", "No. Finpulse is software. It does not offer investments to the public, take a share of a round or recommend investments. Founders and investors each work in their own account and connect by choice."),
         ("Who can join?", "Founders of UK businesses at any stage, including people who have not registered a company yet, and investors anywhere in the world. Everyone must be 18 or over."),
-        ("Do I have to follow the stages in order?", "No. The stages are a guide. Use the parts you need, in the order that suits you.")]),
+        ("Do I have to follow the stages in order?", "No. The stages are a guide. Use the parts you need, in the order that suits you."),
+        ("Can I bring people I already know?", "Yes. Enter a name and an email and Finpulse sends a personal invitation. You are connected as soon as they join. A founder can invite all existing shareholders at once.")]),
     ("Visibility and matching", [
         ("Will investors see me as soon as I sign up?", "No. You become visible only by switching on Visible to investors, once your profile reaches 70 out of 100."),
         ("What does 70 out of 100 mean?", "It is the level of profile completion at which you can choose to be visible and request introductions. It is not a rating of your business."),
@@ -334,7 +363,9 @@ FAQS = [
         ("Can other investors see my terms?", "No. Each deal is private to the founder and that investor."),
         ("Does Finpulse replace my solicitor or accountant?", "No. Use Finpulse alongside your advisers. It organises information and keeps records. It does not give legal, tax or investment advice."),
         ("Does Finpulse file accounts or issue shares?", "No. It shows your Companies House dates and keeps your records. Filings and share issues are done by you and your advisers."),
-        ("Can I use Finpulse when I am not raising?", "Yes. Many of its tools are for looking after existing shareholders.")]),
+        ("Are closing documents required?", "No. Suggested documents are a guide. Recording a round as closed waits only for the money to be confirmed in every accepted deal."),
+        ("What happens when I raise again?", "Your profile, data room, team, figures, connections and cap table carry over. Your shareholders are told first and can record their interest in the new round."),
+        ("Can I use Finpulse when I am not raising?", "Yes. Many of its tools are for looking after existing shareholders, and investors can keep a complete portfolio here.")]),
     ("Plans", [
         ("Is it free for investors?", "Yes, currently."),
         ("What do founders pay?", "Founder Free costs nothing. Founder Manage is £89.99 a month or £899.90 a year. Founder Raise is £129.99 a month or £1,299.90 a year. Prices exclude VAT, and both paid plans start with a 14-day free trial."),
@@ -373,23 +404,22 @@ def contact():
 # product pages must be listed here, or the build stops.
 AUDIENCE = {
     ("readiness.html", "profile"): "founder", ("readiness.html", "blueprint"): "founder", ("readiness.html", "financial-hub"): "founder",
-    ("readiness.html", "funding"): "founder", ("readiness.html", "pitch"): "founder", ("readiness.html", "company"): "founder",
+    ("readiness.html", "funding"): "founder", ("readiness.html", "pitch"): "founder", ("readiness.html", "company"): "founder", ("readiness.html", "public-profile"): "founder",
     ("discovery.html", "founders"): "founder", ("discovery.html", "investors"): "investor", ("discovery.html", "evaluate"): "investor",
     ("discovery.html", "introductions"): "both",
     ("engagement.html", "relationship"): "both", ("engagement.html", "pipeline"): "both", ("engagement.html", "messages"): "both",
-    ("engagement.html", "meetings"): "both", ("engagement.html", "network"): "both",
+    ("engagement.html", "meetings"): "both", ("engagement.html", "network"): "both", ("engagement.html", "team"): "both",
     ("data-room.html", "prepare"): "founder", ("data-room.html", "access"): "founder", ("data-room.html", "records"): "founder",
-    ("data-room.html", "investors"): "investor",
-    ("closing.html", "founders"): "founder", ("closing.html", "investors"): "investor", ("closing.html", "limits"): "both",
-    ("investor-relations.html", "founders"): "founder", ("investor-relations.html", "reporting"): "both", ("investor-relations.html", "portfolio"): "investor",
+    ("data-room.html", "investors"): "investor", ("data-room.html", "diligence"): "both",
+    ("closing.html", "founders"): "founder", ("closing.html", "investors"): "investor", ("closing.html", "limits"): "both", ("closing.html", "first-round"): "founder",
+    ("investor-relations.html", "founders"): "founder", ("investor-relations.html", "reporting"): "both", ("investor-relations.html", "portfolio"): "investor", ("investor-relations.html", "raise-again"): "both",
 }
 # Capabilities that run across the workspace and have no section of their own on a product page: (label, link, audience, search words)
 ACROSS = [
     ("Founder dashboard", "founders.html", "founder", "dashboard home next step what to do profile strength raise"),
     ("Investor dashboard", "investors.html", "investor", "dashboard home deal flow portfolio requests"),
-    ("Communities", "engagement.html#network", "both", "communities community posts members events cohort accelerator network"),
-    ("Team seats", "engagement.html#network", "both", "team seats members co-founder adviser accountant access roles"),
-    ("Invite links", "engagement.html#network", "both", "invite link connect already connected contacts"),
+    ("Team seats", "engagement.html#team", "both", "team seats members co-founder adviser accountant access roles"),
+    ("Communities", "organisations.html#communities", "both", "communities community spaces events office hours resources cohort accelerator angel network programme shared deals"),
     ("Identity and company verification", "trust.html", "both", "verification verified identity check companies house security"),
     ("Two-step sign-in and account security", "trust.html", "both", "security two-step authentication authenticator password google linkedin sign in report block"),
     ("Download your data or delete your account", "trust.html", "both", "account management export download data delete account privacy"),
@@ -402,25 +432,37 @@ def features():
     """A directory: every capability, findable by name or by side. A capability for both sides shows under either filter."""
     for build in (readiness, discovery, engagement, dataroom, closing, ir):
         build()                                   # fills DIRECTORY
-    groups = [("Prepare the business", "Profile, figures, pitch and documents, built in private before anyone sees them.", "founder", ["readiness.html"]),
-              ("Understand the fit", "Founders and investors set against each other's stated criteria, and introductions both sides choose.", "investor", ["discovery.html"]),
-              ("Work through the details", "Conversations, documents and the round itself, with access decided person by person.", "founder", ["engagement.html", "data-room.html", "closing.html"]),
-              ("Continue beyond the round", "Shareholder records, updates, reporting and a portfolio built from reviewed figures.", "investor", ["investor-relations.html"])]
+    # the directory follows the five moments of the relationship; a page can be split between two of them
+    groups = [("Meet", "Prepare in private, decide what investors can read, and choose your introductions.", "founder", [("readiness.html", None), ("discovery.html", None)], []),
+              ("Get to know each other", "Conversations, meetings and documents, with access decided person by person.", "investor", [("engagement.html", None), ("data-room.html", None)], []),
+              ("Agree the deal", "The round, each investor's private deal and the record of what was committed and confirmed.", "founder", [("closing.html", None)], []),
+              ("Stay close", "Shareholder records, updates, reporting and a portfolio that holds everything.", "investor", [("investor-relations.html", ["founders", "reporting", "portfolio"])],
+               [("SEIS and EIS estimate", "investor-relations.html#portfolio", "investor", "seis eis tax relief estimate accountant"),
+                ("Early warnings", "investor-relations.html#portfolio", "investor", "early warnings runway overdue no update signals")]),
+              ("Raise again", "The next round, with everything carried over and shareholders told first.", "founder", [("investor-relations.html", ["raise-again"])],
+               [("Follow-on interest", "investor-relations.html#raise-again", "both", "follow-on follow on interest new round shareholders pro rata share"),
+                ("Your company journey", "investor-relations.html#raise-again", "both", "journey stages rounds history growth"),
+                ("Invite all your shareholders", "engagement.html#network", "founder", "invite invitation shareholders bulk list csv")])]
     li = lambda href, lab, who, kw: f'<li data-who="{who}" data-k="{lab.lower()} {kw}"><a href="{href}">{lab}<span>{WHO[who]}</span></a></li>'
     out = ""
-    for g, d, side, pages in groups:
+    for n, (g, d, side, pages, extra) in enumerate(groups, 1):
         items, opens = "", ""
-        for pg in pages:
+        for pg, only in pages:
             name, caps = DIRECTORY[pg]
             opens += f'<p><a class="textlink" href="{pg}">{name}</a></p>'
             for cid, lab, _colour, kw in caps:
+                if only is not None and cid not in only:
+                    continue
+                if only is None and pg == "investor-relations.html":
+                    continue
                 lab = f"{name}, {lab[0].lower() + lab[1:]}" if lab.lower().startswith(("for ", "what finpulse")) else lab   # a label must make sense on its own
                 items += li(f"{pg}#{cid}", lab, AUDIENCE[(pg, cid)], f"{name.lower()} {kw}")
-        out += f'<div class="dir-group" data-side="{side}"><div><h2>{g}</h2><p>{d}</p>{opens}</div><ul class="dir-list">{items}</ul></div>'
+        items += "".join(li(href, lab, who, kw) for lab, href, who, kw in extra)
+        out += f'<div class="dir-group" data-side="{side}"><div><p class="dir-n">Moment {n} of 5</p><h2>{g}</h2><p>{d}</p>{opens}</div><ul class="dir-list">{items}</ul></div>'
     out += ('<div class="dir-group" data-side="founder"><div><h2>Across your workspace</h2><p>Your dashboard, your people, your security and your account.</p></div><ul class="dir-list">'
             + "".join(li(href, lab, who, kw) for lab, href, who, kw in ACROSS) + "</ul></div>")
     hero = '''<section class="page-hero"><div class="wrap"><p class="crumbs">Features</p><h1>Find the part of Finpulse you need.</h1>
-<p class="lede">Everything the platform does today, grouped by the job you are trying to get done. Each link opens the screen and the limits for that capability.</p>
+<p class="lede">Everything the platform does today, grouped by the five moments of a founder and investor relationship. Each link opens the screen and the limits for that capability.</p>
 <div class="dir-find" data-dir><label class="sr" for="dirq">Search features</label><input id="dirq" type="search" placeholder="Search, for example NDA or cap table" autocomplete="off">
 <span class="seg" role="group" aria-label="Show features for"><button type="button" data-dir-who="all" aria-pressed="true">Everyone</button><button type="button" data-dir-who="founder" aria-pressed="false">Founders</button><button type="button" data-dir-who="investor" aria-pressed="false">Investors</button></span></div></div></section>'''
     body = hero + f'<section class="sec-tight"><div class="wrap" data-beat="both">{out}<p class="dir-none" hidden aria-live="polite">Nothing matches that. Try a shorter word, or <a href="contact.html">ask us</a>.</p></div></section>'
@@ -436,9 +478,9 @@ def organisations():
         ("University programmes", "Student and spin-out founders arrive connected to the people supporting them, and stay connected after they graduate."),
         ("Professional advisers", "Work inside your client's own workspace, on the areas they open to you, without another set of emailed files.")])
     caps = [
-        ("Keep your network together after the programme ends.", ["A private community keeps founders, mentors and alumni in one place, with posts, a member list and events.",
-            "An accelerator's cohort community is by invitation only, and the member list stays hidden until an organiser switches it on."], None, "investor"),
-        ("Introduce people who are already connected.", ["When you bring a founder and an investor together, an invite link connects them the moment they join. Nobody waits on an introduction request.",
+        ("Run a founder space and an investor space, side by side.", ["A community is a space you run for a group: a cohort, an angel network, a sector group or a university programme. What the group is for comes first: its events and office hours, your resources and, in an investor space, the deals shared with it.",
+            "A programme is two linked spaces under one organiser. Nothing in one shows in the other. A founder reaches your investors only when they agree to be shared, and each member who wants to invest asks for their own introduction. Switch between the two spaces below."], s_community_live(), "investor"),
+        ("Introduce people who are already connected.", ["When you bring a founder and an investor together, an invitation connects them the moment they join. Nobody waits on an introduction request.",
             "Each founder still decides their own visibility and what they share, file by file. Your introduction opens the door. It does not open their data room."], None, "founder"),
         ("Advise from inside the client's workspace.", ["A founder gives an accountant, lawyer or mentor a seat on their team and chooses the areas that person can open, such as the Financial hub or the data room.",
             "You work on the live figures and documents. The founder stays the owner and can change or remove a seat at any time."], s_team(), "founder"),
@@ -447,12 +489,14 @@ def organisations():
     out = ""
     for k, (h, ps, sc, sd) in enumerate(caps):
         text = f'<div class="stack" data-beat="{sd}"><h2>{h}</h2>{"".join(f"<p>{x}</p>" for x in ps)}</div>'
-        out += (f'<section class="cap{" field" if k % 2 == 0 else ""}" data-side="{sd}"><div class="wrap"><div class="split{" flip" if k % 2 else ""}">{text}<div>{sc}</div></div></div></section>' if sc
+        out += (f'<section class="cap field" id="communities" data-side="{sd}"><div class="wrap stack-lg"><div class="split split-top">{text.replace("</h2>", "</h2></div><div class=\"stack\">", 1)}</div>{sc}</div></section>' if k == 0
+                else f'<section class="cap{" field" if k % 2 == 0 else ""}" data-side="{sd}"><div class="wrap"><div class="split{" flip" if k % 2 else ""}">{text}<div>{sc}</div></div></div></section>' if sc
                 else f'<section class="cap{" field" if k % 2 == 0 else ""}" data-side="{sd}"><div class="wrap"><div class="split split-top">{text.replace("</h2>", "</h2></div><div class=\"stack\">", 1)}</div></div></section>')
     mail = "mailto:info@finpulse.co.uk?subject=Finpulse%20for%20organisations"
     questions = faq([
-        ("Is there a separate dashboard for organisations?", "Not today. An organisation uses the same workspace, communities, invite links and team seats that founders and investors have. If your programme needs its own view, tell us what it should show."),
-        ("Can we onboard a whole cohort at once?", "Each person joins through your invite link and sets up their own account. There is no bulk upload today."),
+        ("What tools does an organiser get?", "Members and applications, events and office hours, resources and announcements for each space you run. Sharing founders with an investor space is agreed with Finpulse for each organisation."),
+        ("Can we onboard a whole cohort at once?", "Invite members to your space by link or by email, and each person sets up their own account. A space can be open, by application or by invitation."),
+        ("Does Finpulse pool money or run a syndicate?", "No. Finpulse never pools money, sets up a vehicle or takes commitments in a community. A member who wants to invest asks for their own introduction and has their own private deal."),
         ("Can Finpulse carry our own branding?", "No. Finpulse is not offered as a white-label product."),
         ("Do we see our founders' data rooms or figures?", "Only what each founder chooses to open to you. Supporting a founder does not give you access to anything by default."),
         ("What does it cost?", "The investor workspace is currently free, and founders can start on Founder Free. Talk to us about a community for your programme.")])
@@ -463,7 +507,7 @@ def organisations():
 <section class="sec-tight"><div class="wrap stack-lg"><h2 data-beat="both">Questions organisations ask</h2>{questions}
 <p><a class="textlink" href="{mail}">Email info@finpulse.co.uk</a></p></div></section>'''
     return page("organisations.html", "Finpulse for organisations", "How accelerators, incubators, angel networks, university programmes and advisers keep their founder and investor networks working with Finpulse.", body + closing_band(),
-                "Finpulse for organisations. Explains how accelerators, incubators, angel networks, university entrepreneurship programmes and professional advisers can use existing Finpulse tools: communities, invite links, team seats and standard founder profiles.")
+                "Finpulse for organisations. Explains how accelerators, incubators, angel networks, university entrepreneurship programmes and professional advisers can use Finpulse: linked founder and investor spaces, invitations, team seats and standard founder profiles.")
 
 
 def notfound():
