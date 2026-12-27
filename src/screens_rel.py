@@ -136,7 +136,7 @@ def s_guided_live():
           ("scheme", "SEIS or EIS advance assurance", "HMRC's early view on whether your investors may be able to claim tax relief.", "EIS advance assurance received"),
           ("date", "Closing date", "The day you aim to finish by. You can extend it.", "31 March")]
     lst = "".join(f'<button type="button" class="gr-q" data-q="{k}" data-a="{a}" data-help="{h}" aria-pressed="{"true" if n == 0 else "false"}"><span>{q}</span><span class="tag" data-q-st>To do</span></button>' for n, (k, q, h, a) in enumerate(qs))
-    draft = "".join(f'<div class="rowx"><span class="muted">{q}</span><span data-draft-v="{k}">Not set yet</span></div>' for k, q, _h, _a in qs)
+    draft = "".join(f'<div class="rowx"><span class="muted">{q}</span><span data-dv="{k}">Not set yet</span></div>' for k, q, _h, _a in qs)
     return f'''<div class="win" data-side="founder" id="gr"><div class="win-body"><div class="rail" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
 <div class="pane"><div class="pane-top"><p class="h4">Your first round</p><span class="crumb">Your raise · One question at a time</span></div>
 <div class="demo"><div class="card"><div class="gr-list">{lst}</div>

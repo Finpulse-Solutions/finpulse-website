@@ -236,10 +236,10 @@
       if (b.classList.contains("gr-q")) return pick(b);
       var st = $("[data-q-st]", cur), k = cur.getAttribute("data-q");
       if (b.hasAttribute("data-q-answer")) {
-        cur.setAttribute("data-done", "yes"); st.textContent = "Answered"; st.className = "tag ok"; $('[data-draft-v="' + k + '"]', gr).textContent = cur.getAttribute("data-a");
+        cur.setAttribute("data-done", "yes"); st.textContent = "Answered"; st.className = "tag ok"; $('[data-dv="' + k + '"]', gr).textContent = cur.getAttribute("data-a");
         $("[data-q-msg]", gr).textContent = "Saved to your draft. You can change it at any time."; count(); move();
       } else if (b.hasAttribute("data-q-skip")) {
-        cur.setAttribute("data-done", "skip"); st.textContent = "Skipped"; st.className = "tag"; $('[data-draft-v="' + k + '"]', gr).textContent = "Not set yet";
+        cur.setAttribute("data-done", "skip"); st.textContent = "Skipped"; st.className = "tag"; $('[data-dv="' + k + '"]', gr).textContent = "Not set yet";
         $("[data-q-msg]", gr).textContent = "Skipped for now. It stays on your list."; count(); move();
       } else if (b.hasAttribute("data-q-open")) {
         var n = count(); $("[data-q-msg]", gr).textContent = "Your draft round opens holding the " + n + (n === 1 ? " answer" : " answers") + " you gave and nothing else. Investors cannot see a draft.";
